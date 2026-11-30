@@ -110,7 +110,11 @@ Na jornada 1 (`PUSH_NOTIFICATION`), também ocorre quando o banco do pagador rec
 
 O Objeto que retorna nos webhooks do `COBR` é a parcela na qual a cobrança será feita, dentro dele tem acesso ao cobr.
 
-A primeira cobrança da jornada 3 (`PAYMENT_ON_APPROVAL`), que é realizada no momento da leitura do QR Code, dispará tanto o evento de `PIX_AUTOMATIC_APPROVED` quanto o `PIX_AUTOMATIC_COBR_COMPLETED`.
+A primeira cobrança da jornada 3 (`PAYMENT_ON_APPROVAL`), que é realizada no momento da leitura do QR Code, disparará tanto o evento de `PIX_AUTOMATIC_APPROVED` quanto o `PIX_AUTOMATIC_COBR_COMPLETED`.
+
+:::caution
+O `PIX_AUTOMATIC_APPROVED` e o `PIX_AUTOMATIC_COBR_COMPLETED` da primeira parcela da jornada 3 são independentes e podem chegar em qualquer ordem. Se o pagador recusar a autorização, você pode receber `PIX_AUTOMATIC_REJECTED` e, logo depois, `PIX_AUTOMATIC_COBR_COMPLETED` da primeira parcela. Isso significa parcela paga e recorrência inativa.
+:::
 
 O campo `globalID` representa o id único da parcela.
 o campo `paymentSubscriptionGlobalID` representa o id único da assinatura
