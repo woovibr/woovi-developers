@@ -303,6 +303,11 @@ Que passo cada documento invalida:
 | `ADDRESS_PROOF` (sócio) | `REPRESENTATIVE_ADDRESS_PROOF` |
 | `PIX_AUTHENTICATION` | `REPRESENTATIVE_PIX_AUTH` |
 | `WEBSITE`, `BUSINESS_DESCRIPTION` | nenhum — o pedido vive só em `requestDocuments` |
+| `BENEFICIARY_IDENTIFICATION` | nenhum — veja o aviso abaixo |
+
+:::info RFI de beneficiário (`beneficiaryRequest`)
+Em contas BaaS abertas sob o seu próprio CNPJ, o pedido pode ser `BENEFICIARY_IDENTIFICATION`: a Woovi quer saber qual cliente usa a conta. Nesse caso o payload traz também o bloco `beneficiaryRequest`, com a conta (`accountId`, agência e número), a descrição completa do pedido, o endpoint que responde (`POST /api/v1/kyc/rfi`) e o prazo (`deadlineAt`, 15 dias). Esse pedido não gera e-mail: o aviso é só o webhook. Exemplo completo e como responder em [Como identificar o beneficiário das suas contas BaaS?](./api-rfi-beneficiario.mdx#webhook).
+:::
 
 :::info Nem toda RFI devolve o cadastro
 Uma RFI pode ser aberta com o cadastro ainda `IN_REVIEW` (o `status` do payload mostra isso). Quando a análise **devolve** o cadastro para o cliente, você recebe `ACCOUNT_REGISTER_DOCUMENTS_REQUESTED` **e** `ACCOUNT_REGISTER_PENDING` — este último com o `requestReason`, o texto que explica a pendência para o seu cliente. Os dois chegam sem ordem garantida entre si.

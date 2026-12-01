@@ -194,7 +194,7 @@ Esse evento é enviado quando o registro entra em análise, seja porque o client
 [Ver o ciclo de vida completo →](../baas/kyc/webhooks-ciclo-de-vida.mdx)
 
 ### ACCOUNT_REGISTER_DOCUMENTS_REQUESTED
-Esse evento é enviado quando a análise solicita documentos novos (RFI). O payload lista os documentos pedidos para a empresa e para cada sócio, e quais passos voltaram a ficar pendentes.
+Esse evento é enviado quando a análise solicita documentos novos (RFI). O payload lista os documentos pedidos para a empresa e para cada sócio, e quais passos voltaram a ficar pendentes. Numa RFI de beneficiário (contas BaaS abertas sob o seu próprio CNPJ), o payload traz também o bloco `beneficiaryRequest` — veja [RFI de beneficiário](../baas/kyc/api-rfi-beneficiario.mdx).
 
 [Ver o ciclo de vida completo →](../baas/kyc/webhooks-ciclo-de-vida.mdx)
 

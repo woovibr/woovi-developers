@@ -442,6 +442,7 @@ curl "https://api.woovi.com/api/v1/kyc/rfi?correlationID=merchant-4417" \
 | `PIX_AUTHENTICATION` | [Passo 5](#5-autenticação-pix-dos-administradores) |
 | `BC_PROTECTION` | [Passo 6](#6-bc-protege), depois que o cliente desativar |
 | `LINK` | Só pelo `link` (site, descrição do negócio, regularização do CNPJ) |
+| `ACCOUNT_BENEFICIARY` | `POST /api/v1/kyc/rfi` com `{ accountId, beneficiary }` — veja [RFI de beneficiário](./api-rfi-beneficiario.mdx) |
 
 Responda os arquivos numa única chamada:
 
@@ -467,6 +468,12 @@ Cada arquivo precisa responder a um item que foi pedido — senão `400 NOT_REQU
 
 Você pode misturar: responder os arquivos pela API e mandar o `link` ao cliente só para os itens `LINK`.
 
+`GET` e `POST /api/v1/kyc/rfi` aceitam `accountId` (o id que o `POST /api/v1/account` devolveu) no lugar do `correlationID` — envie um dos dois, nunca ambos. É assim que se endereça uma conta BaaS aberta sob o seu próprio CNPJ, que não tem `correlationID` próprio.
+
+:::info RFI de beneficiário
+Em contas BaaS abertas sob o seu próprio CNPJ, a Woovi pode abrir uma RFI `kind: BENEFICIARY` perguntando qual cliente usa cada conta. Ela tem webhook, listagem e resposta próprios: veja [Como identificar o beneficiário das suas contas BaaS?](./api-rfi-beneficiario.mdx).
+:::
+
 ## Erros comuns
 
 Todas as respostas de erro têm `error` (mensagem já traduzida) e, quando existe, `code` (estável, use no seu código).
@@ -484,6 +491,7 @@ Todas as respostas de erro têm `error` (mensagem já traduzida) e, quando exist
 | `409` | `REGISTER_CLOSED_FOR_NEW_CEREMONIES` | Cadastro fora de `PENDING` sem RFI de Pix aberta |
 | `409` | códigos do [submit](#7-enviar-para-análise) | Alguma validação do envio pendente |
 | `409` | `RFI_NOT_OPEN` | Não há RFI aberta |
+| `409` | `BENEFICIARY_CONFLICT` | [RFI de beneficiário](./api-rfi-beneficiario.mdx#erros): `correlationID` de outro `taxID`/beneficiário excluído, ou conta já vinculada a outro beneficiário |
 | `422` | — | Todos os documentos do sócio foram reprovados na checagem de qualidade |
 | `429` | — | Reenvio do BC Protege+ dentro da janela de 1 hora (`nextResendAt`) |
 | `502` | `UPSTREAM_ERROR` | Serviço de autenticação Pix indisponível; tente de novo |
