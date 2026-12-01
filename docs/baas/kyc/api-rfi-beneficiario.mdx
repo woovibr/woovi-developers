@@ -1,0 +1,322 @@
+---
+id: kyc-api-rfi-beneficiary
+title: Como identificar o beneficiário das suas contas BaaS (RFI de beneficiário)?
+description: A RFI BENEFICIARY pede, para cada conta aberta sob o seu próprio CNPJ, quem é a empresa que realmente usa a conta. Veja o webhook, como listar as pendências e como responder pela API.
+tags:
+  - api
+  - kyc
+  - rfi
+  - account-register
+  - baas
+  - webhook
+---
+
+Quando você abre contas pelo [`POST /api/v1/account`](/api#tag/account) sob o **seu próprio CNPJ** — uma conta por cliente seu —, cada uma delas nasce como uma réplica do seu cadastro. Para a Woovi, todas essas contas são "você": o `taxID` é o seu, os sócios são os seus, e nada diz qual cliente usa cada conta.
+
+A **RFI de beneficiário** (`kind: BENEFICIARY`) é o pedido que a Woovi abre numa dessas contas para perguntar exatamente isso: **qual empresa (ou pessoa) usa esta conta**. Você responde pela API com os dados, documentos e sócios desse cliente, e a Woovi faz o KYC dele.
+
+:::info Em resumo
+- Um pedido por conta, com o item `BENEFICIARY_IDENTIFICATION`.
+- Aviso só por webhook (`ACCOUNT_REGISTER_DOCUMENTS_REQUESTED`, com o bloco `beneficiaryRequest`). Não sai e-mail.
+- Prazo de **15 dias** a partir da abertura (`deadlineAt`).
+- Resposta: `POST /api/v1/kyc/rfi` com `{ accountId, beneficiary }`. A RFI fecha na mesma chamada.
+- Escopos: `KYC_RFI_GET` para ler e listar, `KYC_RFI_POST` para responder.
+:::
+
+## Quando a RFI é aberta
+
+A Woovi abre o pedido em contas BaaS abertas sob o seu CNPJ que **ainda não têm beneficiário** — tipicamente as contas criadas antes de o `POST /api/v1/account` aceitar o beneficiário na abertura. Os pedidos são abertos em lotes, combinados com você.
+
+Uma conta que já tem beneficiário nunca recebe esse pedido, e a RFI de beneficiário nunca vem misturada com pedidos de documentos.
+
+## Fluxo
+
+```mermaid
+sequenceDiagram
+    participant W as Woovi
+    participant P as Sua plataforma
+    W-)P: webhook ACCOUNT_REGISTER_DOCUMENTS_REQUESTED (beneficiaryRequest)
+    P->>W: GET /api/v1/kyc/rfi/beneficiary (lista as contas pendentes)
+    P->>W: POST /api/v1/files (documentos do cliente)
+    P->>W: POST /api/v1/kyc/rfi { accountId, beneficiary }
+    W-->>P: 200 rfi.status RESOLVED + beneficiary
+    W-)P: webhook ACCOUNT_REGISTER_RFI_RESOLVED
+```
+
+## 1. O webhook `ACCOUNT_REGISTER_DOCUMENTS_REQUESTED` {#webhook}
+
+O pedido chega no mesmo evento das outras RFIs (veja [Como acompanhar o onboarding em tempo real por webhooks?](./webhooks-ciclo-de-vida.mdx#account-register-documents-requested)), com o item `BENEFICIARY_IDENTIFICATION` em `requestDocuments` e um bloco a mais, `beneficiaryRequest`, que traz tudo o que você precisa para responder sem consultar mais nada:
+
+```json
+{
+  "event": "ACCOUNT_REGISTER_DOCUMENTS_REQUESTED",
+  "accountRegister": {
+    "accountRegisterId": "6750a1c2e4b0a10012c4d7e0",
+    "taxID": { "taxID": "12345678000199", "type": "BR:CNPJ" },
+    "officialName": "SUA EMPRESA BAAS LTDA",
+    "status": "APPROVED",
+    "completedSteps": ["COMPANY_DATA", "ADDRESS", "SOCIAL_CONTRACT", "PARTNERS", "TERMS"],
+    "pendingSteps": [],
+    "retrying": false,
+    "retryCount": 0,
+    "requestDocuments": ["BENEFICIARY_IDENTIFICATION"],
+    "requestDocumentsRepresentatives": [],
+    "invalidatedSteps": [],
+    "beneficiaryRequest": {
+      "item": "BENEFICIARY_IDENTIFICATION",
+      "description": "Identify the company or person that uses account 0001 / 4471203 (6750a1c2e4b0a10012c4d7e1). The account was opened under your own tax ID (POST /api/v1/account), so Woovi does not know who it serves. Send that customer with its documents (fileIds) and representatives (with isPep and ownershipPercentage), so Woovi runs its KYC on it. Answer with POST /api/v1/kyc/rfi, body { \"accountId\": ..., \"beneficiary\": { correlationID, officialName, taxID, taxIDType, billingAddress, documents, representatives } }. Accounts of the same customer must reuse the same beneficiary.correlationID. Due by 2026-12-16T15:00:00.000Z.",
+      "account": {
+        "accountId": "6750a1c2e4b0a10012c4d7e1",
+        "branch": "0001",
+        "account": "4471203"
+      },
+      "answer": {
+        "method": "POST",
+        "path": "/api/v1/kyc/rfi",
+        "body": "{ \"accountId\": \"6750a1c2e4b0a10012c4d7e1\", \"beneficiary\": { ... } }"
+      },
+      "reason": "Identify the company or person that uses this account opened under your tax ID.",
+      "requestedAt": "2026-12-01T15:00:00.000Z",
+      "deadlineAt": "2026-12-16T15:00:00.000Z"
+    }
+  }
+}
+```
+
+Os campos de `accountRegister` fora de `beneficiaryRequest` descrevem a réplica do **seu** cadastro (o seu `taxID`, o seu nome), não o cliente. Use `beneficiaryRequest.account` para saber de qual conta se trata.
+
+| Campo de `beneficiaryRequest` | Descrição |
+| --- | --- |
+| `item` | Sempre `BENEFICIARY_IDENTIFICATION` |
+| `description` | O pedido por extenso (em inglês): a conta, o que enviar, como responder e o prazo |
+| `account.accountId` | O id da conta, o mesmo que o `POST /api/v1/account` devolveu. É com ele que você responde |
+| `account.branch` / `account.account` | Agência e número da conta (podem ser `null`) |
+| `answer` | O endpoint que responde o pedido: `POST /api/v1/kyc/rfi`, com o esqueleto do body |
+| `reason` | O motivo registrado pela Woovi ao abrir o pedido (pode ser `null`) |
+| `requestedAt` / `deadlineAt` | Abertura e prazo (15 dias) em ISO 8601 |
+
+:::note E se o prazo passar?
+Nada é bloqueado automaticamente: a conta continua operando, e a RFI continua aberta e pode ser respondida normalmente. Mesmo assim, responda dentro do prazo.
+:::
+
+## 2. Listar as contas pendentes
+
+Para conciliar em lote (ou recuperar um webhook perdido), liste todas as RFIs de beneficiário **abertas** da sua empresa, com o prazo mais próximo primeiro:
+
+```bash
+curl "https://api.woovi.com/api/v1/kyc/rfi/beneficiary?skip=0&limit=100" \
+  -H "Authorization: <APP_ID>"
+```
+
+```json
+{
+  "items": [
+    {
+      "accountRegisterId": "6750a1c2e4b0a10012c4d7e0",
+      "status": "OPEN",
+      "beneficiaryRequest": {
+        "item": "BENEFICIARY_IDENTIFICATION",
+        "description": "Identify the company or person that uses account 0001 / 4471203 (6750a1c2e4b0a10012c4d7e1). ...",
+        "account": {
+          "accountId": "6750a1c2e4b0a10012c4d7e1",
+          "branch": "0001",
+          "account": "4471203"
+        },
+        "answer": {
+          "method": "POST",
+          "path": "/api/v1/kyc/rfi",
+          "body": "{ \"accountId\": \"6750a1c2e4b0a10012c4d7e1\", \"beneficiary\": { ... } }"
+        },
+        "reason": "Identify the company or person that uses this account opened under your tax ID.",
+        "requestedAt": "2026-12-01T15:00:00.000Z",
+        "deadlineAt": "2026-12-16T15:00:00.000Z"
+      }
+    }
+  ],
+  "pageInfo": { "skip": 0, "limit": 100, "hasNextPage": false }
+}
+```
+
+| Parâmetro | Padrão | Descrição |
+| --- | --- | --- |
+| `skip` | `0` | Quantos itens pular |
+| `limit` | `100` | Tamanho da página, de `1` a `100` (acima disso, `400`) |
+
+Uma conta respondida sai da lista. Escopo: `KYC_RFI_GET`.
+
+## 3. Ler o pedido de uma conta
+
+O `GET /api/v1/kyc/rfi` aceita `accountId` no lugar do `correlationID` — a réplica não tem `correlationID` próprio, e o `taxID` dela é o seu, igual em todas as contas:
+
+```bash
+curl "https://api.woovi.com/api/v1/kyc/rfi?accountId=6750a1c2e4b0a10012c4d7e1" \
+  -H "Authorization: <APP_ID>"
+```
+
+```json
+{
+  "rfi": {
+    "status": "OPEN",
+    "kind": "BENEFICIARY",
+    "reason": "Identify the company or person that uses this account opened under your tax ID.",
+    "requestedAt": "2026-12-01T15:00:00.000Z",
+    "deadlineAt": "2026-12-16T15:00:00.000Z"
+  },
+  "company": {
+    "pending": [
+      { "type": "BENEFICIARY_IDENTIFICATION", "answeredBy": "ACCOUNT_BENEFICIARY" }
+    ]
+  },
+  "representatives": [],
+  "link": "https://kyc.woovi.com/rfi/QWNjb3VudFJlZ2lzdGVyOjY3...",
+  "linkLiveness": null,
+  "beneficiaryRequest": {
+    "item": "BENEFICIARY_IDENTIFICATION",
+    "account": { "accountId": "6750a1c2e4b0a10012c4d7e1", "branch": "0001", "account": "4471203" },
+    "answer": { "method": "POST", "path": "/api/v1/kyc/rfi", "body": "{ \"accountId\": \"6750a1c2e4b0a10012c4d7e1\", \"beneficiary\": { ... } }" },
+    "description": "Identify the company or person that uses account 0001 / 4471203 (6750a1c2e4b0a10012c4d7e1). ...",
+    "reason": "Identify the company or person that uses this account opened under your tax ID.",
+    "requestedAt": "2026-12-01T15:00:00.000Z",
+    "deadlineAt": "2026-12-16T15:00:00.000Z"
+  }
+}
+```
+
+`answeredBy: ACCOUNT_BENEFICIARY` quer dizer: responda com `POST /api/v1/kyc/rfi` e o bloco `beneficiary` — este item é respondido pela API, não pelo `link`. Em RFIs de outros tipos, `beneficiaryRequest` é `null`. Envie `accountId` **ou** `correlationID`, nunca os dois. Escopo: `KYC_RFI_GET`.
+
+## 4. Responder
+
+Primeiro suba os documentos do cliente pelo [upload de arquivos](../../arquivos/upload-de-arquivo.md) com `purpose: ACCOUNT_REGISTER_DOCUMENT` e guarde os `fileId`s. Depois responda numa única chamada:
+
+```bash
+curl -X POST https://api.woovi.com/api/v1/kyc/rfi \
+  -H "Authorization: <APP_ID>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "accountId": "6750a1c2e4b0a10012c4d7e1",
+    "beneficiary": {
+      "correlationID": "cliente-8812",
+      "officialName": "Comercial Exemplo LTDA",
+      "tradeName": "Exemplo",
+      "taxID": "11222333000181",
+      "taxIDType": "BR:CNPJ",
+      "establishmentDate": "2019-03-14",
+      "businessDescription": "Comércio varejista de eletrônicos",
+      "billingAddress": {
+        "zipcode": "01310100",
+        "street": "Avenida Paulista",
+        "number": "1000",
+        "neighborhood": "Bela Vista",
+        "city": "São Paulo",
+        "state": "SP",
+        "country": "BR"
+      },
+      "documents": [
+        { "type": "SOCIAL_CONTRACT", "fileId": "6712c2ac7c2f1e0012a4b8d1" }
+      ],
+      "representatives": [
+        {
+          "name": "Maria de Souza",
+          "taxID": "52998224725",
+          "taxIDType": "BR:CPF",
+          "type": "ADMIN",
+          "email": "maria@exemplo.com.br",
+          "phone": "+5511999990000",
+          "birthDate": "1985-07-20",
+          "isPep": false,
+          "ownershipPercentage": 100,
+          "documents": [
+            { "type": "CNH", "fileId": "6712c2ac7c2f1e0012a4b8d2" }
+          ]
+        }
+      ]
+    }
+  }'
+```
+
+Resposta `200` — a RFI já volta fechada, com o cadastro do beneficiário:
+
+```json
+{
+  "rfi": {
+    "status": "RESOLVED",
+    "kind": "BENEFICIARY",
+    "reason": "Identify the company or person that uses this account opened under your tax ID.",
+    "requestedAt": "2026-12-01T15:00:00.000Z",
+    "deadlineAt": "2026-12-16T15:00:00.000Z"
+  },
+  "company": { "pending": [] },
+  "representatives": [],
+  "link": "https://kyc.woovi.com/rfi/QWNjb3VudFJlZ2lzdGVyOjY3...",
+  "linkLiveness": null,
+  "beneficiaryRequest": { "item": "BENEFICIARY_IDENTIFICATION", "...": "..." },
+  "beneficiary": {
+    "accountRegisterId": "6751b3d4e4b0a10012c4d9f2",
+    "correlationID": "cliente-8812",
+    "officialName": "Comercial Exemplo LTDA",
+    "taxID": { "taxID": "11222333000181", "type": "BR:CNPJ" },
+    "status": "IN_REVIEW"
+  },
+  "rejectedDocuments": []
+}
+```
+
+Logo em seguida chega o webhook `ACCOUNT_REGISTER_RFI_RESOLVED`. O beneficiário entra em análise de KYC (`IN_REVIEW`) como um cadastro próprio, vinculado à conta. Escopo: `KYC_RFI_POST`.
+
+### O bloco `beneficiary`
+
+| Campo | Obrigatório | Descrição |
+| --- | --- | --- |
+| `correlationID` | sim | A **sua** chave para esse cliente. Use a mesma em todas as contas do mesmo cliente |
+| `officialName` | sim | Razão social (ou nome) |
+| `tradeName` | não | Nome fantasia |
+| `taxID` | sim | Documento da empresa, validado conforme o `taxIDType` |
+| `taxIDType` | não | `BR:CNPJ` (padrão) ou o documento do país da empresa, ex.: `PY:RUC`, `AR:CUIT`, `EUA:EIN` |
+| `establishmentDate` | não | Data de abertura, `YYYY-MM-DD` |
+| `businessDescription` | não | Descrição do negócio |
+| `billingAddress` | sim | `zipcode`, `street`, `number`, `city` obrigatórios; `neighborhood`, `state`, `complement` e `country` (código ISO 3166) opcionais |
+| `documents` | sim | De 1 a 10 documentos `{ type, fileId }`. Tipos: `SOCIAL_CONTRACT`, `CCMEI`, `ATA`, `BYLAWS`, `BETS_LICENSE`, `BANK_STATEMENT`, `FINANCIAL_CAPACITY_PROOF`, `BILLING_PROOF`, `COMPANY_ADDRESS_PROOF` |
+| `representatives` | sim | De 1 a 20 sócios/administradores (abaixo) |
+
+Cada item de `representatives`:
+
+| Campo | Obrigatório | Descrição |
+| --- | --- | --- |
+| `name` | sim | Nome completo |
+| `taxID` | sim | Documento, validado conforme o `taxIDType` |
+| `taxIDType` | não | `BR:CPF` (padrão) ou o documento do país, ex.: `PY:CI` |
+| `type` | não | `ADMIN` (padrão) ou `PARTNER` |
+| `email`, `phone`, `birthDate` | não | Contato e data de nascimento (`YYYY-MM-DD`) |
+| `isPep` | não | Se é pessoa politicamente exposta |
+| `ownershipPercentage` | não | Participação, de `0` a `100`. A soma entre todos os sócios não pode passar de `100` |
+| `address` | não | Mesmo formato de `billingAddress` |
+| `documents` | não | Até 10 `{ type, fileId }`. Tipos: `CNH`, `CNH_FRONT`, `CNH_BACK`, `IDENTITY_FRONT`, `IDENTITY_BACK`, `PASSPORT`, `PICTURE` |
+
+Documentos estrangeiros (`taxIDType` fora do Brasil) são aceitos conforme as features KYC internacionais habilitadas para a sua empresa; um tipo não aceito volta `400`.
+
+### Um cliente, várias contas
+
+Se o mesmo cliente usa mais de uma conta, responda cada RFI com o **mesmo `beneficiary.correlationID`**. A primeira resposta cria o cadastro do beneficiário; as seguintes reaproveitam esse cadastro e só vinculam a nova conta a ele, sem duplicar documentos. Um `correlationID` já usado com outro `taxID` é recusado com `409 BENEFICIARY_CONFLICT`.
+
+### Beneficiário em lista restritiva
+
+Se o beneficiário informado estiver numa lista restritiva da Woovi, a conta é vinculada mesmo assim e a resposta volta com `beneficiary.status: REJECTED`. A RFI é fechada normalmente.
+
+## Erros {#erros}
+
+Todas as respostas de erro têm `error` (mensagem já traduzida) e, quando existe, `code` (estável, use no seu código). Em qualquer erro nada é gravado e a RFI continua aberta.
+
+| HTTP | `code` | Causa |
+| --- | --- | --- |
+| `400` | — | Body inválido (lista de erros de validação): campo obrigatório ausente, `taxID` inválido para o `taxIDType` ou soma de `ownershipPercentage` acima de 100 |
+| `400` | — | `taxIDType` não aceito para a sua empresa |
+| `400` | — | `fileId` que não existe para a sua empresa / `purpose` |
+| `401` | — | AppID ausente ou inválido |
+| `403` | — | Empresa sem BAAS, ou AppID sem `KYC_RFI_GET` / `KYC_RFI_POST` |
+| `404` | — | `accountId` não encontrado entre as contas da sua empresa |
+| `409` | `RFI_NOT_OPEN` | Não há pedido de beneficiário aberto para essa conta (já respondido, ou nunca aberto) |
+| `409` | `BENEFICIARY_CONFLICT` | O `correlationID` já pertence a um beneficiário com outro `taxID` ou a um beneficiário excluído (use um novo), ou a conta já está vinculada a outro beneficiário |
+
+:::tip Referência completa
+Schemas e exemplos de `GET /api/v1/kyc/rfi`, `GET /api/v1/kyc/rfi/beneficiary` e `POST /api/v1/kyc/rfi` estão na [API Reference](/api#tag/kyc). A RFI de documentos (o fluxo comum de onboarding) está em [Onboarding KYC 100% via API](./api-onboarding-full-api.mdx#9-rfi-pedido-de-informações).
+:::

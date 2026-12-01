@@ -1399,7 +1399,7 @@ const events: WebhookEvent[] = [
     event: 'ACCOUNT_REGISTER_DOCUMENTS_REQUESTED',
     category: 'Registro de conta',
     description:
-      'A análise pediu documentos novos (RFI) e lista quais passos voltaram a ficar pendentes. Documentos da empresa e de representantes chegam em eventos separados: num pedido de representante, requestDocuments vem vazio e requestDocumentsRepresentatives traz o representante.',
+      'A análise pediu documentos novos (RFI) e lista quais passos voltaram a ficar pendentes. Documentos da empresa e de representantes chegam em eventos separados: num pedido de representante, requestDocuments vem vazio e requestDocumentsRepresentatives traz o representante. Numa RFI de beneficiário (BENEFICIARY_IDENTIFICATION), o payload traz também beneficiaryRequest, com a conta, o pedido e o prazo.',
     docsPath:
       '/docs/baas/kyc/kyc-webhooks-lifecycle#account-register-documents-requested',
     payload: {
