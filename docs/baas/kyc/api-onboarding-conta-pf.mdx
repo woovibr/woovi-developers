@@ -36,6 +36,7 @@ A liberação passa por aprovação interna. Na conta PF, **o titular nunca paga
 
 - **`correlationID`**: identificador único para idempotência. Se não for informado, o CPF é usado como `correlationID`.
 - **`redirectUrl`**: URL para onde o titular é redirecionado ao concluir o onboarding.
+- **`address`**: endereço do titular, com os campos `zipcode`, `street`, `number`, `neighborhood`, `city`, `state`, `complement` e `country`, todos opcionais. É gravado no registro da conta e no titular. Se você já tem o endereço do cliente, envie aqui: ele fica salvo mesmo que a consulta do CPF não traga endereço, e essa consulta não sobrescreve o endereço enviado. Numa chamada idempotente (mesmo `correlationID`), só é preenchido se a conta ainda estiver `PENDING` e sem endereço.
 
 :::info
 Uma conta PF não tem sócios. O próprio titular é o único representante da conta e é criado automaticamente a partir do `taxID` e do `officialName`, então você não precisa enviar `representatives`.
@@ -51,7 +52,17 @@ curl -X POST https://api.woovi.com/api/v1/kyc/onboarding \
     "taxID": "XXX.XXX.XXX-XX",
     "taxIDType": "BR:CPF",
     "officialName": "NOME_COMPLETO_DO_TITULAR",
-    "correlationID": "cliente-123"
+    "correlationID": "cliente-123",
+    "address": {
+      "zipcode": "01310100",
+      "street": "Avenida Paulista",
+      "number": "1000",
+      "neighborhood": "Bela Vista",
+      "city": "São Paulo",
+      "state": "SP",
+      "complement": "Apto 12",
+      "country": "BR"
+    }
   }'
 ```
 
@@ -82,7 +93,7 @@ Se tudo ocorrer bem, a API responde `201` com o link de onboarding e o registro 
 }
 ```
 
-Envie o `linkOnboarding` ao titular. No link, as telas são de pessoa física: não aparecem contrato social, dados da empresa nem BC Protege+ Empresa. O titular informa os dados, o endereço e envia o documento de identidade e a selfie. O `linkLiveness` abre só a selfie, fora desse wizard. Veja [Como usar o link de liveness?](./api-onboarding-liveness.mdx).
+Envie o `linkOnboarding` ao titular. No link, as telas são de pessoa física: não aparecem contrato social, dados da empresa nem BC Protege+ Empresa. O titular informa os dados e o endereço (que já vem preenchido quando você envia `address`) e envia o documento de identidade e a selfie. O `linkLiveness` abre só a selfie, fora desse wizard. Veja [Como usar o link de liveness?](./api-onboarding-liveness.mdx).
 
 Depois disso, acompanhe o andamento da conta pelos [webhooks do ciclo de vida](./webhooks-ciclo-de-vida.mdx) ou pelo [`GET /api/v1/account-register/:id`](./api-account-register-get.mdx), da mesma forma que uma conta de empresa.
 
