@@ -166,6 +166,19 @@ Esse evento é enviado quando uma TED que você enviou é devolvida pela institu
 
 [Ver webhooks de TED →](/docs/ted/ted-webhooks)
 
+## Eventos de nota fiscal
+
+### INVOICE_CONFIRMED
+Esse evento é enviado quando uma nota fiscal de serviço (NFS-e) é emitida.
+
+### INVOICE_FAILED
+Esse evento é enviado quando a emissão de uma nota fiscal é recusada e nenhuma nota é emitida.
+
+### INVOICE_CANCELED
+Esse evento é enviado quando uma nota fiscal emitida é cancelada.
+
+[Ver webhooks de nota fiscal →](/docs/invoice/invoice-webhooks)
+
 ## Eventos de Registro de contas 
 
 ### ACCOUNT_REGISTER_APPROVED
