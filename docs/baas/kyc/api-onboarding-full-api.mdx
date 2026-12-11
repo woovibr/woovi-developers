@@ -204,7 +204,7 @@ curl -X POST https://api.woovi.com/api/v1/kyc/documents \
   }'
 ```
 
-Tipos aceitos: `SOCIAL_CONTRACT`, `CCMEI`, `ATA`, `BYLAWS`, `BETS_LICENSE`, `BANK_STATEMENT`, `FINANCIAL_CAPACITY_PROOF`, `BILLING_PROOF`, `COMPANY_ADDRESS_PROOF`. De 1 a 10 por chamada.
+Tipos aceitos: `SOCIAL_CONTRACT`, `CCMEI`, `ATA`, `BYLAWS`, `BANK_STATEMENT`, `FINANCIAL_CAPACITY_PROOF`, `BILLING_PROOF`, `COMPANY_ADDRESS_PROOF`. De 1 a 10 por chamada.
 
 A resposta `201` lista todos os documentos da empresa (com `url` de download válida por 5 minutos) e `requestDocuments`, os tipos que a análise ainda espera. `GET /api/v1/kyc/documents?correlationID=merchant-4417` devolve o mesmo formato.
 
