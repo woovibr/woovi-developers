@@ -70,8 +70,14 @@ sequenceDiagram
     U-->>P: 201 file.id
     P->>W: POST /api/v1/kyc/documents (fileId)
     P->>W: GET /api/v1/kyc/representatives
+    P->>W: PATCH /api/v1/kyc/representatives/{id} (dados que faltaram no CNPJ)
     P->>W: POST /api/v1/kyc/representatives (sócio + fileIds)
     P->>W: POST /api/v1/kyc/representatives/documents (identidade + selfie)
+    opt Selfie com prova de vida da Woovi
+        P->>W: POST /api/v1/kyc/representatives/liveness
+        W-->>P: linkLivenessUrl de cada sócio
+        P->>C: Abre o link (iframe ou WebView com câmera)
+    end
     P->>W: POST /api/v1/kyc/pix-authentication (por ADMIN)
     W-->>P: 201 brCode
     P->>C: Mostra o QR Code
@@ -104,24 +110,30 @@ sequenceDiagram
 | `GET /api/v1/kyc/documents` | `KYC_DOCUMENTS_GET` |
 | `POST /api/v1/kyc/documents` | `KYC_DOCUMENTS_POST` |
 | `GET /api/v1/kyc/representatives` | `KYC_REPRESENTATIVES_GET` |
-| `POST /api/v1/kyc/representatives`, `/representatives/documents`, `/representatives/phone-code` e `/representatives/email-code` | `KYC_REPRESENTATIVES_POST` |
+| `POST /api/v1/kyc/representatives` | `KYC_REPRESENTATIVES_POST` |
+| `POST /api/v1/kyc/representatives/documents` | `KYC_REPRESENTATIVES_POST` |
+| `POST /api/v1/kyc/representatives/liveness` | `KYC_REPRESENTATIVES_POST` |
+| `POST /api/v1/kyc/representatives/phone-code` e `/phone-code/verify` | `KYC_REPRESENTATIVES_POST` |
+| `POST /api/v1/kyc/representatives/email-code` e `/email-code/verify` | `KYC_REPRESENTATIVES_POST` |
+| `PATCH /api/v1/kyc/representatives/{representativeId}` | `KYC_REPRESENTATIVES_PATCH` |
+| `PATCH /api/v1/kyc/representatives` (vários sócios de uma vez) | `KYC_REPRESENTATIVES_PATCH` |
 | `POST /api/v1/kyc/pix-authentication` | `KYC_PIX_AUTHENTICATION_POST` |
 | `GET /api/v1/kyc/pix-authentication/{id}` | `KYC_PIX_AUTHENTICATION_GET` |
 | `GET /api/v1/kyc/bc-protection` | `KYC_BC_PROTECTION_GET` |
 | `POST /api/v1/kyc/bc-protection/resend` | `KYC_BC_PROTECTION_POST` |
 | `POST /api/v1/kyc/onboarding/submit` | `KYC_ONBOARDING_SUBMIT_POST` |
-| `GET /api/v1/kyc/rfi` | `KYC_RFI_GET` |
+| `GET /api/v1/kyc/rfi` e `GET /api/v1/kyc/rfi/beneficiary` | `KYC_RFI_GET` |
 | `POST /api/v1/kyc/rfi` | `KYC_RFI_POST` |
 
-Sem o escopo, a chamada responde `403`.
+Sem o escopo, a chamada responde `403`. `KYC_REPRESENTATIVES_PATCH` não vem junto com `KYC_REPRESENTATIVES_POST`: adicione-o ao AppID antes de usar os endpoints `PATCH`.
 
 ## Status do cadastro
 
 | Status | O que significa | O que a API aceita |
 | --- | --- | --- |
 | `DRAFT` / `PENDING` | Aguardando você (ou o cliente) | Tudo: documentos, sócios, Pix, BC Protege+, submit |
-| `IN_REVIEW` | Em análise na Woovi | Só leitura, exceto enquanto houver RFI aberta |
-| `APPROVED` | Conta aprovada e provisionada | Só leitura |
+| `IN_REVIEW` | Em análise na Woovi | Só leitura, exceto enquanto houver RFI aberta e a [troca do quadro de sócios](#trocar-o-quadro-de-sócios) |
+| `APPROVED` | Conta aprovada e provisionada | Só leitura, exceto a [troca do quadro de sócios](#trocar-o-quadro-de-sócios) |
 | `REJECTED` | Reprovado | Só leitura |
 
 `IN_REVIEW` não é final: a análise pode abrir uma RFI ou devolver o cadastro para `PENDING`. Veja [Como acompanhar o onboarding em tempo real por webhooks](./webhooks-ciclo-de-vida.mdx).
@@ -229,8 +241,17 @@ curl -X POST https://api.woovi.com/api/v1/kyc/representatives \
     "taxID": "529.982.247-25",
     "type": "ADMIN",
     "birthDate": "1985-03-14",
+    "motherName": "ANA DE SOUZA",
     "email": "maria@exemplo.com",
     "phone": "+5511999999999",
+    "address": {
+      "zipcode": "01310100",
+      "street": "Avenida Paulista",
+      "number": "1000",
+      "neighborhood": "Bela Vista",
+      "city": "Sao Paulo",
+      "state": "SP"
+    },
     "documents": [
       { "type": "CNH", "fileId": "6712c2ac7c2f1e0012a4b8d2" },
       { "type": "PICTURE", "fileId": "6712c2ac7c2f1e0012a4b8d3" }
@@ -260,6 +281,105 @@ curl -X POST https://api.woovi.com/api/v1/kyc/representatives/documents \
 ```
 
 Todo ADMIN ativo precisa de `PICTURE` (selfie) **e** de uma identidade válida: `CNH`, ou `CNH_FRONT` + `CNH_BACK`, ou `IDENTITY_FRONT` + `IDENTITY_BACK`, ou `PASSPORT`. Se todos os arquivos forem reprovados, a resposta é `422`.
+
+### Completar os dados de um sócio
+
+Os sócios que vieram do CNPJ costumam chegar sem e-mail, celular, nome da mãe ou endereço. Complete cada um pelo `id`, com os mesmos dados que o formulário do link pede:
+
+```bash
+curl -X PATCH https://api.woovi.com/api/v1/kyc/representatives/6721f0b3c1d4e80012a4f9aa \
+  -H "Authorization: <APP_ID>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "correlationID": "merchant-4417",
+    "birthDate": "1985-03-14",
+    "motherName": "ANA DE SOUZA",
+    "email": "maria@exemplo.com",
+    "phone": "+5511999999999",
+    "address": {
+      "zipcode": "01310100",
+      "street": "Avenida Paulista",
+      "number": "1000",
+      "neighborhood": "Bela Vista",
+      "city": "Sao Paulo",
+      "state": "SP"
+    }
+  }'
+```
+
+- Aceita `name`, `birthDate`, `motherName`, `email`, `phone` e `address`. Envie pelo menos um. O que você não enviar continua como está.
+- No `address`, um subcampo omitido mantém o valor salvo. Exemplo: enviar só `{ "complement": "Sala 4" }` troca o complemento e preserva o resto. O endereço resultante precisa estar completo (`zipcode`, `street`, `number`, `neighborhood`, `city` e `state`).
+- O CPF e o `type` do sócio não mudam aqui. Para trocar ADMIN por REPRESENTATIVE, use a [troca do quadro de sócios](#trocar-o-quadro-de-sócios).
+- Aceito com o cadastro em `PENDING` e enquanto houver RFI aberta. A resposta `200` traz o `representative` atualizado.
+- Sócio desativado → `409 REPRESENTATIVE_NOT_ACTIVE`. Sócio pessoa jurídica → `422 REPRESENTATIVE_IS_LEGAL_ENTITY`.
+
+### Trocar o quadro de sócios
+
+Quando o quadro societário muda, troque os sócios numa única chamada, inclusive com o cadastro já em `IN_REVIEW` ou `APPROVED`:
+
+```bash
+curl -X PATCH https://api.woovi.com/api/v1/kyc/representatives \
+  -H "Authorization: <APP_ID>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "correlationID": "merchant-4417",
+    "outgoing": [{ "taxID": "01234567890" }],
+    "incoming": [
+      { "taxID": "11122233396", "name": "MARIA DE SOUZA", "type": "ADMIN", "email": "maria@exemplo.com" }
+    ],
+    "roleChanges": [{ "taxID": "11144477735", "type": "ADMIN" }]
+  }'
+```
+
+```json
+{
+  "success": true,
+  "incoming": [
+    {
+      "taxID": "11122233396",
+      "linkOnboarding": "https://kyc.woovi.com/onboarding/QWNjb3VudFJlZ2lzdGVyOjY5...",
+      "expiresAt": "2026-12-22T15:00:00.000Z"
+    }
+  ],
+  "outgoing": [{ "taxID": "01234567890", "active": false }],
+  "roleChanges": [{ "taxID": "11144477735", "type": "ADMIN" }]
+}
+```
+
+- `incoming` entra, `outgoing` sai (é desativado na hora) e `roleChanges` alterna um sócio que fica entre `ADMIN` e `REPRESENTATIVE`. Envie pelo menos uma das três listas, com até 20 itens cada. O status do cadastro não muda.
+- É tudo ou nada. A troca é validada sobre o quadro que sobra: o CPF aparece uma vez só nas três listas, todo `outgoing` é sócio do cadastro, todo `roleChanges` é um sócio ativo, fica pelo menos um `ADMIN` ativo e um MEI continua com um único titular. Se algo falhar, nada é gravado e a resposta é `422` com `code` (`INVALID_CPF`, `DUPLICATED_TAX_ID`, `OUTGOING_NOT_FOUND`, `ROLE_CHANGE_NOT_FOUND`, `NO_ACTIVE_ADMIN` ou `MEI_SINGLE_OWNER`) e `details` com cada item recusado.
+- Cada `incoming` recebe um `linkOnboarding` próprio, válido por 7 dias, para enviar identidade, selfie e autenticação Pix. Se você já coleta esses dados, envie pelos endpoints dos [passos 4](#4-sócios-e-representantes) e [5](#5-autenticação-pix-dos-administradores).
+- Um CPF de sócio desativado reativa a linha existente. Repetir uma troca que já foi aplicada não grava nada e devolve os links ainda válidos (ou novos, se expiraram).
+
+### Selfie com a prova de vida da Woovi
+
+Em vez de subir a selfie como `PICTURE`, você pode pedir um link de liveness por sócio. O sócio tira a selfie na página da Woovi, com a checagem de prova de vida, e a foto vira o `PICTURE` dele:
+
+```bash
+curl -X POST https://api.woovi.com/api/v1/kyc/representatives/liveness \
+  -H "Authorization: <APP_ID>" \
+  -H "Content-Type: application/json" \
+  -d '{ "correlationID": "merchant-4417" }'
+```
+
+```json
+{
+  "representatives": [
+    {
+      "id": "6721f0b3c1d4e80012a4f9aa",
+      "name": "MARIA DE SOUZA",
+      "linkLivenessUrl": "https://kyc.woovi.com/onboarding/QWNjb3VudFJlZ2lzdGVyOjY3MjFmMGIz/liveness?embed=true&token=5f3c9a&representativeId=6721f0b3c1d4e80012a4f9aa"
+    }
+  ]
+}
+```
+
+- Vem um link para cada pessoa ativa do cadastro. Envie `representativeId` para receber só o de um sócio.
+- O link já abre no modo embutido: use num iframe com `allow="camera"` ou numa WebView com acesso à câmera. Use a URL exatamente como veio.
+- O link carrega o token do onboarding: entregue só para o sócio dele.
+- Aceito com o cadastro em `PENDING` e enquanto houver RFI aberta. Confira o resultado em `GET /api/v1/kyc/representatives`.
+
+Mais detalhes em [Como usar o link de liveness?](./api-onboarding-liveness.mdx).
 
 ## 5. Autenticação Pix dos administradores
 
@@ -487,12 +607,16 @@ Todas as respostas de erro têm `error` (mensagem já traduzida) e, quando exist
 | `404` | — | Nenhum cadastro com esse `correlationID` na sua empresa, ou sócio desconhecido |
 | `409` | `ACCOUNT_REGISTER_NOT_OPEN` | O cadastro não aceita mais alterações no status atual |
 | `409` | `REPRESENTATIVE_ALREADY_REGISTERED` / `MEI_SINGLE_OWNER` | Sócio duplicado / MEI com mais de um titular |
-| `409` | `REPRESENTATIVE_NOT_ACTIVE` | Documento para um sócio desativado |
+| `409` | `REPRESENTATIVE_NOT_ACTIVE` | Documento ou alteração de dados para um sócio desativado |
+| `409` | `REPRESENTATIVES_CHANGED` | Os sócios mudaram durante a [troca do quadro](#trocar-o-quadro-de-sócios); tente de novo |
+| `409` | `INTERNATIONAL_NOT_SUPPORTED` | [Troca do quadro de sócios](#trocar-o-quadro-de-sócios) em cadastro internacional |
 | `409` | `REGISTER_CLOSED_FOR_NEW_CEREMONIES` | Cadastro fora de `PENDING` sem RFI de Pix aberta |
 | `409` | códigos do [submit](#7-enviar-para-análise) | Alguma validação do envio pendente |
 | `409` | `RFI_NOT_OPEN` | Não há RFI aberta |
 | `409` | `BENEFICIARY_CONFLICT` | [RFI de beneficiário](./api-rfi-beneficiario.mdx#erros): `correlationID` de outro `taxID`/beneficiário excluído, ou conta já vinculada a outro beneficiário |
 | `422` | — | Todos os documentos do sócio foram reprovados na checagem de qualidade |
+| `422` | `REPRESENTATIVE_IS_LEGAL_ENTITY` | `PATCH` de dados pessoais num sócio pessoa jurídica |
+| `422` | `INVALID_CPF`, `DUPLICATED_TAX_ID`, `OUTGOING_NOT_FOUND`, `ROLE_CHANGE_NOT_FOUND`, `NO_ACTIVE_ADMIN`, `MEI_SINGLE_OWNER` | [Troca do quadro de sócios](#trocar-o-quadro-de-sócios) recusada; nada foi gravado |
 | `429` | — | Reenvio do BC Protege+ dentro da janela de 1 hora (`nextResendAt`) |
 | `502` | `UPSTREAM_ERROR` | Serviço de autenticação Pix indisponível; tente de novo |
 
