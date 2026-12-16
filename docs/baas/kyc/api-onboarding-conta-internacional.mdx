@@ -1,0 +1,198 @@
+---
+id: kyc-api-onboarding-conta-internacional
+title: Como criar uma conta internacional (empresa estrangeira)?
+tags:
+  - api
+  - kyc
+  - onboarding
+  - conta-internacional
+  - baas
+---
+
+Além de contas para empresas brasileiras (CNPJ) e pessoas físicas (CPF), uma empresa BaaS pode abrir **contas internacionais** para clientes que são **empresas constituídas fora do Brasil**. A empresa é identificada pelo documento fiscal do país dela (EIN, CUIT, RUC etc.), e não por um CNPJ.
+
+O fluxo é o mesmo do [onboarding KYC via API](./api-onboarding-create.mdx): mesmo _endpoint_, mesma autenticação e o mesmo link de onboarding. Na requisição você informa `type: "INTERNATIONAL_ACCOUNT"` e o **tipo do documento** da empresa em `taxIDType`.
+
+:::caution Solicite a feature ao time de suporte
+A conta internacional **não vem habilitada por padrão**. Antes de integrar, peça ao [time de suporte](../suporte-baas.md) para habilitar a abertura de contas internacionais para a sua empresa. Sem essa liberação, a API responde `403`.
+
+A liberação passa por aprovação interna.
+:::
+
+## Requisição
+
+- **Método/URL**: `POST https://api.woovi.com/api/v1/kyc/onboarding`
+- **Scope necessário**: `KYC_ONBOARDING_POST`
+- **Pré-requisitos**: as mesmas features do [onboarding de empresa](./api-getting-started.mdx) (**BAAS** e **KYC_ONBOARDING_LINK**), mais a liberação de conta internacional pelo suporte.
+
+## Campos
+
+### Obrigatórios
+
+- **`type`**: sempre `"INTERNATIONAL_ACCOUNT"`. É este campo que indica que a conta é internacional.
+- **`taxID`**: número do documento fiscal da empresa no país de origem. É validado conforme o `taxIDType`.
+- **`taxIDType`**: tipo do documento da empresa, no formato `<país>:<documento>`. Não pode ser um tipo brasileiro. Veja a tabela abaixo.
+
+### Opcionais
+
+- **`officialName`**: razão social da empresa. Não existe um cadastro público para consultar esse nome, então envie aqui se você já o tem. Sem ele, o cliente preenche a razão social no link.
+- **`correlationID`**: identificador único para idempotência. Se não for informado, o `taxID` é usado como `correlationID`. Cada `correlationID` abre um registro e um link novos.
+- **`website`** e **`businessDescription`**: site e descrição da atividade da empresa. Ficam gravados no registro e o cliente não precisa redigitá-los.
+- **`address`**: endereço da empresa, com os campos `zipcode`, `street`, `number`, `neighborhood`, `city`, `state`, `complement` e `country`, todos opcionais.
+- **`redirectUrl`**: URL para onde o cliente é redirecionado ao concluir o onboarding.
+- **`representatives`**: sócios e administradores da empresa. Numa empresa estrangeira eles não são buscados automaticamente, então só entram no cadastro os que você enviar aqui ou os que o cliente adicionar no link. Cada representante aceita:
+  - **`taxID`**: número do documento do representante. Um CPF válido é reconhecido como `BR:CPF`, mesmo que a empresa seja estrangeira.
+  - **`name`**, **`email`** e **`phone`**: nome e contato do representante.
+
+### Tipos de documento aceitos
+
+| `taxIDType` | País | Documento | Formato |
+|---|---|---|---|
+| `EUA:EIN` | Estados Unidos | Employer Identification Number | 9 dígitos |
+| `AR:CUIT` | Argentina | CUIT | 11 dígitos, com dígito verificador |
+| `PY:RUC` | Paraguai | RUC | com dígito verificador |
+| `AE:TRN` | Emirados Árabes | Tax Registration Number | 15 dígitos |
+| `HK:BRN` | Hong Kong | Business Registration Number | 8 dígitos |
+
+:::info Outros países
+Para empresas de outros países, o documento é enviado como `<país>:TIN`, com o código do país em ISO 3166-1 alfa-2 (ex: `SG:TIN` para Singapura). Esse formato depende de uma liberação adicional. Peça ao [time de suporte](../suporte-baas.md) informando os países que você vai atender.
+:::
+
+## Exemplo
+
+```sh
+curl -X POST https://api.woovi.com/api/v1/kyc/onboarding \
+  -H "Content-Type: application/json" \
+  -H "Authorization: SEU_APPID_AQUI" \
+  -d '{
+    "type": "INTERNATIONAL_ACCOUNT",
+    "taxID": "XX-XXXXXXX",
+    "taxIDType": "EUA:EIN",
+    "officialName": "RAZAO_SOCIAL_DA_EMPRESA",
+    "correlationID": "cliente-123",
+    "website": "https://empresa.example.com",
+    "businessDescription": "Software para pequenas empresas",
+    "representatives": [
+      {
+        "taxID": "XXX.XXX.XXX-XX",
+        "name": "NOME_DO_SOCIO",
+        "email": "socio@empresa.example.com"
+      }
+    ]
+  }'
+```
+
+Se tudo ocorrer bem, a API responde `201` com o link de onboarding e o registro da conta:
+
+```json
+{
+  "linkOnboarding": "https://kyc.woovi.com/onboarding/QWNjb3VudFJlZ2lzdGVyOjY5...",
+  "linkLiveness": "https://kyc.woovi.com/onboarding/QWNjb3VudFJlZ2lzdGVyOjY5.../liveness?embed=true",
+  "accountRegister": {
+    "status": "PENDING",
+    "officialName": "RAZAO_SOCIAL_DA_EMPRESA",
+    "taxID": {
+      "taxID": "XXXXXXXXX",
+      "type": "EUA:EIN"
+    },
+    "correlationID": "cliente-123",
+    "representatives": [
+      {
+        "name": "NOME_DO_SOCIO",
+        "taxID": {
+          "taxID": "XXXXXXXXXXX",
+          "type": "BR:CPF"
+        }
+      }
+    ]
+  }
+}
+```
+
+Uma segunda chamada com o mesmo `correlationID` responde `200` com o mesmo link, sem criar outro registro.
+
+## O que o cliente preenche no link
+
+Envie o `linkOnboarding` ao cliente. No link, as telas são as de uma empresa estrangeira:
+
+1. **Dados da empresa**: razão social, país, número de registro, documento fiscal, e-mail e descrição da atividade.
+2. **Endereço**: no país da empresa, com código postal livre (não é um CEP).
+3. **Documentos da empresa**, os três obrigatórios:
+   - documento de constituição (contrato social, _articles of incorporation_ ou estatuto);
+   - certificado de registro (_certificate of incorporation_ ou equivalente);
+   - registro fiscal (o comprovante do EIN, CUIT, RUC etc.).
+4. **Sócios e administradores**: cada um envia um documento de identidade (passaporte, carteira de motorista ou carteira de identidade) e a selfie.
+5. **Termos**: os termos de uso da Woovi e os termos de stablecoin.
+
+O onboarding de uma empresa estrangeira não tem as etapas que dependem de cadastro brasileiro: não há consulta de CNPJ, BC Protege+, autenticação por Pix nem [confirmação de telefone](./api-representative-phone-code.mdx) e [de e-mail](./api-representative-email-code.mdx) dos representantes.
+
+## Análise e abertura da conta
+
+Quando o cliente envia o cadastro, ele entra em análise (`IN_REVIEW`). Além da análise de KYC da Woovi, a empresa passa por uma verificação de identidade empresarial (KYB). As duas precisam ser concluídas para a conta ser aberta, por isso o prazo costuma ser maior que o de uma conta brasileira.
+
+Cada registro aprovado abre **a sua própria conta**, separada das contas brasileiras da sua empresa e das outras contas internacionais.
+
+Acompanhe o andamento pelos [webhooks do ciclo de vida](./webhooks-ciclo-de-vida.mdx) ou pelo [`GET /api/v1/account-register/:id`](./api-account-register-get.mdx), da mesma forma que uma conta de empresa brasileira. O evento [`ACCOUNT_REGISTER_APPROVED`](../../webhook/examples/account-register-approved-payload.mdx) traz o `accountId` da conta aberta.
+
+:::info Operações disponíveis
+Uma conta internacional não tem os mesmos recursos de uma conta brasileira. Antes de integrar, confirme com o [time de suporte](../suporte-baas.md) quais operações ficam liberadas nela.
+:::
+
+## Diferenças em relação à conta de empresa brasileira
+
+| | Conta de empresa (CNPJ) | Conta internacional |
+|---|---|---|
+| `type` | omitido ou `"BAAS"` | `"INTERNATIONAL_ACCOUNT"` (obrigatório) |
+| `taxID` | CNPJ | documento fiscal do país da empresa |
+| `taxIDType` | omitido ou `"BR:CNPJ"` | obrigatório, não brasileiro (ex: `"EUA:EIN"`) |
+| `officialName` | preenchido pelo enriquecimento de dados | enviado na requisição ou preenchido no link |
+| Representantes | sócios vindos do CNPJ | só os enviados na requisição ou adicionados no link |
+| Documentos da empresa | contrato social | constituição, certificado de registro e registro fiscal |
+| BC Protege+ e autenticação por Pix | exigidos | não se aplicam |
+| Análise | KYC da Woovi | KYC da Woovi e verificação KYB |
+
+## Códigos de resposta
+
+| Status | Descrição |
+|--------|-----------|
+| `200` | Onboarding já existe para este `correlationID` (idempotente) |
+| `201` | Onboarding criado com sucesso |
+| `400` | Input inválido (`taxIDType` ausente, brasileiro ou desconhecido, ou `taxID` inválido para o tipo) |
+| `401` | Credenciais inválidas |
+| `403` | Conta internacional não habilitada para a sua empresa (solicite ao suporte) |
+
+### Exemplos de erro
+
+```json
+{
+  "error": "Company does not have KYC Internacional feature enabled"
+}
+```
+
+Sua empresa ainda não tem a conta internacional habilitada. Fale com o [time de suporte](../suporte-baas.md).
+
+```json
+{
+  "error": "Company does not have KYC Internacional for any country feature enabled"
+}
+```
+
+Você enviou um `taxIDType` no formato `<país>:TIN` sem ter a liberação para outros países.
+
+```json
+{
+  "error": "Invalid input: taxIDType: type \"INTERNATIONAL_ACCOUNT\" requires a non-Brazilian taxIDType, got \"BR:CNPJ\""
+}
+```
+
+```json
+{
+  "error": "Invalid taxID"
+}
+```
+
+O `taxID` não passou na validação do `taxIDType` informado (quantidade de dígitos ou dígito verificador).
+
+:::info Combinações não permitidas
+`type: "INTERNATIONAL_ACCOUNT"` não pode ser combinado com `taxIDType` brasileiro (`BR:CNPJ` ou `BR:CPF`), com `internationalAccount: false` nem com `partner: true`.
+:::
