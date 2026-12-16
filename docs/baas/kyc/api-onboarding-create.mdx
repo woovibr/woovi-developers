@@ -32,6 +32,10 @@ Para o schema, parâmetros e exemplos interativos, veja a [API Reference](/api#t
 Para abrir uma conta PF (CPF), use o mesmo _endpoint_ com `taxIDType: "BR:CPF"`. Veja [Como criar uma conta PF (pessoa física)?](./api-onboarding-conta-pf.mdx).
 :::
 
+:::tip Conta internacional
+Para abrir a conta de uma empresa constituída fora do Brasil, use o mesmo _endpoint_ com `type: "INTERNATIONAL_ACCOUNT"`. Veja [Como criar uma conta internacional (empresa estrangeira)?](./api-onboarding-conta-internacional.mdx).
+:::
+
 ### Opcionais
 
 - **`correlationID`**: Identificador único para idempotência. Se não informado, o CNPJ será usado como correlationID. Se a mesma `correlationID` for enviada novamente, a API retorna o link existente (200) ao invés de criar um novo.
