@@ -108,10 +108,10 @@ Esta seção mostra as chamadas de API para receber com cartão. Se outra pessoa
 curl 'https://api.woovi.com/api/v1/charge' -X POST \
     -H "Authorization: {APP_ID}" \
     -H "Content-Type: application/json" \
-    --data-binary '{"correlationID":"c782e0ac-833d-4a89-9e73-9b60b2b41d3a","value":15000,"type":"PIX_CREDIT","customer":{"name":"Dan Silva","taxID":"31324227036","email":"dan@woovi.com"}}'
+    --data-binary '{"correlationID":"c782e0ac-833d-4a89-9e73-9b60b2b41d3a","value":15000,"type":"CREDIT_CARD","customer":{"name":"Dan Silva","taxID":"31324227036","email":"dan@woovi.com"}}'
 ```
 
-Com `type` `PIX_CREDIT`, o pagador escolhe entre Pix e cartão. Para aceitar somente cartão, use `CREDIT_CARD`.
+Com `type` `CREDIT_CARD`, o pagador paga somente com cartão. Para o pagador escolher entre Pix e cartão, envie `availablePaymentMethods` `["PIX", "CREDIT_CARD"]` no lugar do `type`.
 
 ### 2. Gere a página de pagamento com cartão
 
