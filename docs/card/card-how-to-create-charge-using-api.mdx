@@ -11,7 +11,7 @@ tags:
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-A cobrança com cartão de crédito usa o mesmo _endpoint_ da cobrança Pix: `POST /api/v1/charge`. O que muda é o campo `type`, que define quais formas de pagamento o pagador pode usar.
+A cobrança com cartão de crédito usa o mesmo _endpoint_ da cobrança Pix: `POST /api/v1/charge`. O que muda são os campos `type` e `availablePaymentMethods`, que definem quais formas de pagamento o pagador pode usar.
 
 Você pode acessar [aqui](/api#tag/charge/POST/api/v1/charge) a documentação referente a esse _endpoint_.
 
@@ -22,12 +22,16 @@ Você pode acessar [aqui](/api#tag/charge/POST/api/v1/charge) a documentação r
 
 ## Formas de pagamento
 
-| `type`        | O pagador pode pagar com  |
-| ------------- | ------------------------- |
-| `PIX_CREDIT`  | Pix ou cartão de crédito  |
-| `CREDIT_CARD` | Somente cartão de crédito |
+| O pagador pode pagar com  | Como criar a cobrança                                          |
+| ------------------------- | -------------------------------------------------------------- |
+| Somente cartão de crédito | `type` `CREDIT_CARD`                                           |
+| Pix ou cartão de crédito  | `availablePaymentMethods` `["PIX", "CREDIT_CARD"]`, sem `type` |
 
-Se você não enviar o campo `type`, a cobrança aceita somente Pix. Para que ela aceite cartão também, sem mudar a sua integração, veja [Como aceitar cartão de crédito por padrão nas cobranças via API?](./card-api-charge-card-default.md)
+Sem `type` e sem `availablePaymentMethods`, a cobrança aceita somente Pix.
+
+:::warning
+Não use o `type` `PIX_CREDIT` para receber com cartão. Se a sua integração envia `PIX_CREDIT`, troque por `availablePaymentMethods` `["PIX", "CREDIT_CARD"]`.
+:::
 
 ## Exemplo
 
@@ -37,7 +41,7 @@ O body da sua requisição será semelhante a este exemplo:
 {
   "correlationID": "c782e0ac-833d-4a89-9e73-9b60b2b41d3a",
   "value": 15000,
-  "type": "PIX_CREDIT",
+  "type": "CREDIT_CARD",
   "customer": {
     "name": "Dan Silva",
     "taxID": "31324227036",
@@ -48,8 +52,23 @@ O body da sua requisição será semelhante a este exemplo:
 
 - **`value`**: o valor em centavos da cobrança.
 - **`correlationID`**: um identificador único para a cobrança. [CorrelationID](../concepts/correlation-id)
-- **`type`**: `PIX_CREDIT` ou `CREDIT_CARD`.
+- **`type`**: `CREDIT_CARD`, para aceitar somente cartão.
 - **`customer`**: o cliente da cobrança, com nome e CPF/CNPJ válidos.
+
+Para o pagador escolher entre Pix e cartão, troque o `type` pelo `availablePaymentMethods`:
+
+```json
+{
+  "correlationID": "c782e0ac-833d-4a89-9e73-9b60b2b41d3a",
+  "value": 15000,
+  "availablePaymentMethods": ["PIX", "CREDIT_CARD"],
+  "customer": {
+    "name": "Dan Silva",
+    "taxID": "31324227036",
+    "email": "dan@woovi.com"
+  }
+}
+```
 
 Após efetuar a requisição, se tudo ocorreu bem, o _status code_ será `2xx` e no `body` da resposta retornaremos a cobrança criada, igual a uma cobrança Pix:
 
@@ -76,7 +95,7 @@ Após efetuar a requisição, se tudo ocorreu bem, o _status code_ será `2xx` e
 curl 'https://api.woovi.com/api/v1/charge' -X POST \
     -H "Authorization: {APP_ID}" \
     -H "Content-Type: application/json" \
-    --data-binary '{"correlationID":"c782e0ac-833d-4a89-9e73-9b60b2b41d3a","value":15000,"type":"PIX_CREDIT","customer":{"name":"Dan Silva","taxID":"31324227036","email":"dan@woovi.com"}}'
+    --data-binary '{"correlationID":"c782e0ac-833d-4a89-9e73-9b60b2b41d3a","value":15000,"type":"CREDIT_CARD","customer":{"name":"Dan Silva","taxID":"31324227036","email":"dan@woovi.com"}}'
 ```
 
   </TabItem>
@@ -103,7 +122,7 @@ Envie o campo `cardInstallments` para o pagador dividir o pagamento no cartão. 
 - Sem o `cardInstallments`, ou com `1`, a cobrança é paga à vista.
 - O parcelamento precisa estar habilitado na sua conta. Ele está disponível por solicitação via chat pela plataforma.
 - O `cardInstallments` não pode passar do máximo de parcelas da sua conta, que é 6 por padrão. Você vê o máximo em **Cartão de Crédito** → **Ajustes**, em **Suas taxas**, na linha **Parcelamento em até Nx**.
-- A cobrança precisa aceitar cartão: `type` `PIX_CREDIT` ou `CREDIT_CARD`, ou sem `type` com o [cartão por padrão](./card-api-charge-card-default.md) ativado.
+- A cobrança precisa aceitar cartão: `type` `CREDIT_CARD` ou `availablePaymentMethods` com `CREDIT_CARD`.
 - A taxa da venda depende do número de parcelas que o pagador escolheu. Veja [Parcelamento no cartão](./card-installments.md).
 
 #### Erros
@@ -122,7 +141,7 @@ Nos erros `400`, a cobrança não é criada.
 
 ### Pelo link de pagamento
 
-Envie o `paymentLinkUrl` para o pagador. No link, ele escolhe entre Pix e cartão (quando o `type` é `PIX_CREDIT`) e digita os dados do cartão numa página da Woovi.
+Envie o `paymentLinkUrl` para o pagador. No link, ele escolhe entre Pix e cartão (quando a cobrança aceita os dois) e digita os dados do cartão numa página da Woovi.
 
 Os dados do cartão nunca passam pelo seu sistema, então você não precisa de certificação PCI.
 
@@ -147,12 +166,12 @@ Redirecione o pagador para o `checkoutUrl`. Os dados do cartão também são dig
 
 #### Erros
 
-| _status code_ | Quando acontece                                                                   |
-| ------------- | --------------------------------------------------------------------------------- |
-| `404`         | A cobrança não foi encontrada.                                                    |
-| `400`         | A cobrança não está `ACTIVE`.                                                     |
-| `400`         | A cobrança não aceita cartão (`type` diferente de `PIX_CREDIT` ou `CREDIT_CARD`). |
-| `400`         | O cliente não tem nome e CPF/CNPJ válidos (`errorCode: INVALID_CUSTOMER`).        |
+| _status code_ | Quando acontece                                                            |
+| ------------- | -------------------------------------------------------------------------- |
+| `404`         | A cobrança não foi encontrada.                                             |
+| `400`         | A cobrança não está `ACTIVE`.                                              |
+| `400`         | A cobrança não aceita cartão.                                              |
+| `400`         | O cliente não tem nome e CPF/CNPJ válidos (`errorCode: INVALID_CUSTOMER`). |
 
 #### Erros enquanto a conta não está pronta
 
