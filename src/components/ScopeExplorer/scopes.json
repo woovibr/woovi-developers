@@ -1,0 +1,1087 @@
+[
+  {
+    "code": "ACCOUNT",
+    "pt": "Conta",
+    "en": "Account",
+    "scopes": [
+      {
+        "name": "ACCOUNT_GET",
+        "pt": "Obter uma Conta",
+        "en": "Get an Account"
+      },
+      {
+        "name": "ACCOUNT_GET_LIST",
+        "pt": "Obter uma lista de Contas",
+        "en": "Get a list of Accounts"
+      },
+      {
+        "name": "ACCOUNT_POST",
+        "pt": "Duplicar a Conta",
+        "en": "Duplicates the Account"
+      },
+      {
+        "name": "ACCOUNT_DELETE",
+        "pt": "Fechar uma Conta",
+        "en": "Close an Account"
+      },
+      {
+        "name": "ACCOUNT_WITHDRAW_POST",
+        "pt": "Sacar de uma Conta",
+        "en": "Withdraw from an Account"
+      }
+    ]
+  },
+  {
+    "code": "ACCOUNT_LIMITS",
+    "pt": "Limites de Conta",
+    "en": "Account Limits",
+    "scopes": [
+      {
+        "name": "ACCOUNT_LIMITS_GET",
+        "pt": "Obter os limites de transação de uma Conta",
+        "en": "Get the transaction limits of an Account"
+      },
+      {
+        "name": "ACCOUNT_LIMITS_REQUEST_POST",
+        "pt": "Solicitar aumento dos limites de transação de uma Conta",
+        "en": "Ask to raise the transaction limits of an Account"
+      }
+    ]
+  },
+  {
+    "code": "ACCOUNT_REGISTER",
+    "pt": "Registro de conta",
+    "en": "Account Register",
+    "scopes": [
+      {
+        "name": "ACCOUNT_REGISTER_POST",
+        "pt": "Registrar uma nova conta",
+        "en": "Register a new account"
+      },
+      {
+        "name": "ACCOUNT_REGISTER_PATCH",
+        "pt": "Atualizar um registro de conta existente",
+        "en": "Update an existing account registration"
+      },
+      {
+        "name": "ACCOUNT_REGISTER_GET",
+        "pt": "Obter registro de conta por CPF/CNPJ",
+        "en": "Get account register by Tax ID"
+      },
+      {
+        "name": "ACCOUNT_REGISTER_DELETE",
+        "pt": "Excluir um registro de conta",
+        "en": "Delete an account registration"
+      },
+      {
+        "name": "ACCOUNT_REGISTER_UNLOCKED_POST",
+        "pt": "Registrar uma nova conta (desbloqueada)",
+        "en": "Register a new account (unlocked)"
+      }
+    ]
+  },
+  {
+    "code": "ANTICIPATION",
+    "pt": "Antecipação",
+    "en": "Anticipation",
+    "scopes": [
+      {
+        "name": "ANTICIPATION_READ",
+        "pt": "Obter antecipações e seus valores a receber",
+        "en": "Get anticipations and their receivable amounts"
+      },
+      {
+        "name": "ANTICIPATION_WRITE",
+        "pt": "Criar e atualizar antecipações",
+        "en": "Create and update anticipations"
+      },
+      {
+        "name": "ANTICIPATION_REQUEST_WRITE",
+        "pt": "Solicitar uma nova antecipação",
+        "en": "Request a new anticipation"
+      },
+      {
+        "name": "ANTICIPATION_BENEFICIARY_READ",
+        "pt": "Obter uma lista de beneficiários de antecipação",
+        "en": "Get a list of anticipation beneficiaries"
+      },
+      {
+        "name": "ANTICIPATION_BENEFICIARY_WRITE",
+        "pt": "Criar e atualizar beneficiários de antecipação",
+        "en": "Create and update anticipation beneficiaries"
+      },
+      {
+        "name": "ANTICIPATION_BALANCE_WRITE",
+        "pt": "Atualizar o saldo a receber da antecipação",
+        "en": "Update the anticipation receivable balance"
+      },
+      {
+        "name": "ANTICIPATION_SETTINGS_WRITE",
+        "pt": "Atualizar as configurações de antecipação",
+        "en": "Update the anticipation settings"
+      }
+    ]
+  },
+  {
+    "code": "APPLICATION",
+    "pt": "Aplicativo",
+    "en": "Application",
+    "scopes": [
+      {
+        "name": "APPLICATION_GET",
+        "pt": "Obter uma aplicação",
+        "en": "Get an application"
+      },
+      {
+        "name": "APPLICATION_POST",
+        "pt": "Criar uma nova aplicação",
+        "en": "Create a new application"
+      },
+      {
+        "name": "APPLICATION_DELETE",
+        "pt": "Excluir uma aplicação",
+        "en": "Delete an application"
+      },
+      {
+        "name": "WOOVI_APP_APPLICATION_POST",
+        "pt": "Criar aplicações para uma empresa autorizada",
+        "en": "Create Applications for an authorized company"
+      },
+      {
+        "name": "APPLICATION_ROTATE_POST",
+        "pt": "Rotacionar as credenciais de uma aplicação",
+        "en": "Rotate an application credentials"
+      },
+      {
+        "name": "APPLICATION_SCOPES_UPDATE",
+        "pt": "Atualizar os escopos de uma aplicação",
+        "en": "Update the scopes of an application"
+      }
+    ]
+  },
+  {
+    "code": "AUTH",
+    "pt": "Autenticação",
+    "en": "Authentication",
+    "scopes": [
+      {
+        "name": "TOKEN_VALIDATE_GET",
+        "pt": "Validar um token de API",
+        "en": "Validate an API token"
+      }
+    ]
+  },
+  {
+    "code": "BOLETO",
+    "pt": "Boleto",
+    "en": "Boleto",
+    "scopes": [
+      {
+        "name": "BOLETO_VALIDATE_POST",
+        "pt": "Valida um boleto pelo código de barras",
+        "en": "Validate a boleto by barcode"
+      },
+      {
+        "name": "BOLETO_TRANSACTION_GET",
+        "pt": "Obter uma transação de boleto",
+        "en": "Get a boleto transaction"
+      },
+      {
+        "name": "BOLETO_TRANSACTION_GET_LIST",
+        "pt": "Obter uma lista de transações de boleto",
+        "en": "Get a list of boleto transactions"
+      }
+    ]
+  },
+  {
+    "code": "CASHBACK_FIDELITY",
+    "pt": "Cashback Fidelidade",
+    "en": "Cashback Fidelity",
+    "scopes": [
+      {
+        "name": "CASHBACK_FIDELITY_BALANCE_GET",
+        "pt": "Obter o valor de cashback exclusivo que um usuário ainda tem a receber por ID Fiscal",
+        "en": "Get the exclusive cashback amount an user still has to receive by taxID"
+      },
+      {
+        "name": "CASHBACK_FIDELITY_POST",
+        "pt": "Obter ou criar cashback para um cliente",
+        "en": "Get or create cashback for a customer"
+      }
+    ]
+  },
+  {
+    "code": "CERTIFICATE",
+    "pt": "Certificado digital",
+    "en": "Digital Certificate",
+    "scopes": [
+      {
+        "name": "CERTIFICATE_POST",
+        "pt": "Pedir um certificado digital A1, enviar os documentos e pagar",
+        "en": "Order an A1 digital certificate, send its documents and pay for it"
+      },
+      {
+        "name": "CERTIFICATE_IMPORT_POST",
+        "pt": "Importar um certificado digital A1",
+        "en": "Import an A1 digital certificate"
+      },
+      {
+        "name": "CERTIFICATE_GET",
+        "pt": "Obter um certificado digital A1",
+        "en": "Get one A1 digital certificate"
+      },
+      {
+        "name": "CERTIFICATE_GET_LIST",
+        "pt": "Obter uma lista de certificados digitais A1",
+        "en": "Get a list of A1 digital certificates"
+      },
+      {
+        "name": "CERTIFICATE_CANCEL_POST",
+        "pt": "Cancelar um pedido de certificado digital A1",
+        "en": "Cancel an A1 digital certificate order"
+      }
+    ]
+  },
+  {
+    "code": "CHARGE",
+    "pt": "Cobrança",
+    "en": "Charge",
+    "scopes": [
+      {
+        "name": "CHARGE_GET",
+        "pt": "Obter uma cobrança",
+        "en": "Get one charge"
+      },
+      {
+        "name": "CHARGE_GET_LIST",
+        "pt": "Obter uma lista de cobranças",
+        "en": "Get a list of charges"
+      },
+      {
+        "name": "CHARGE_POST",
+        "pt": "Criar uma nova Cobrança",
+        "en": "Create a new Charge"
+      },
+      {
+        "name": "CHARGE_PATCH",
+        "pt": "Editar data de expiração de uma cobrança",
+        "en": "Edit expiration date of a charge"
+      },
+      {
+        "name": "CHARGE_DELETE",
+        "pt": "Excluir uma cobrança",
+        "en": "Delete a charge"
+      },
+      {
+        "name": "CHARGE_BRCODE_IMAGE_GET",
+        "pt": "Obter uma imagem QR Code codificada em base64 de uma Cobrança",
+        "en": "Get a base64 encoded QR Code image from a Charge"
+      },
+      {
+        "name": "CHARGE_IMAGE_GET",
+        "pt": "Obter uma imagem de QR Code de uma Cobrança",
+        "en": "Get an image of Qr Code from a Charge"
+      }
+    ]
+  },
+  {
+    "code": "CHARGE_REFUND",
+    "pt": "Reembolso de cobrança",
+    "en": "Charge Refund",
+    "scopes": [
+      {
+        "name": "CHARGE_REFUND_GET_LIST",
+        "pt": "Obter todos os reembolsos de uma cobrança",
+        "en": "Get all refunds of a charge"
+      },
+      {
+        "name": "CHARGE_REFUND_POST",
+        "pt": "Criar um novo reembolso para uma cobrança",
+        "en": "Create a new refund for a charge"
+      }
+    ]
+  },
+  {
+    "code": "COMPANY",
+    "pt": "Empresa",
+    "en": "Company",
+    "scopes": [
+      {
+        "name": "COMPANY_GET",
+        "pt": "Obter uma Empresa",
+        "en": "Get a Company"
+      }
+    ]
+  },
+  {
+    "code": "CUSTOMER",
+    "pt": "Cliente",
+    "en": "Customer",
+    "scopes": [
+      {
+        "name": "CUSTOMER_GET",
+        "pt": "Obter um cliente",
+        "en": "Get one customer"
+      },
+      {
+        "name": "CUSTOMER_GET_LIST",
+        "pt": "Obter uma lista de clientes",
+        "en": "Get a list of customers"
+      },
+      {
+        "name": "CUSTOMER_POST",
+        "pt": "Criar um novo Cliente",
+        "en": "Create a new Customer"
+      },
+      {
+        "name": "CUSTOMER_PATCH",
+        "pt": "Atualizar um Cliente",
+        "en": "Update a Customer"
+      }
+    ]
+  },
+  {
+    "code": "DECODE",
+    "pt": "Decodificar",
+    "en": "Decode",
+    "scopes": [
+      {
+        "name": "DECODE_EMV_POST",
+        "pt": "Analisar código QR EMV (PIX) e opcionalmente resolver localizações COB/REC",
+        "en": "Parse EMV (PIX) QR code and optionally resolve COB/REC locations"
+      }
+    ]
+  },
+  {
+    "code": "DISPUTE",
+    "pt": "Disputa",
+    "en": "Dispute",
+    "scopes": [
+      {
+        "name": "DISPUTE_POST",
+        "pt": "Enviar nova evidência",
+        "en": "Upload new evidence"
+      },
+      {
+        "name": "DISPUTE_GET",
+        "pt": "Obter uma disputa",
+        "en": "Get one dispute"
+      },
+      {
+        "name": "DISPUTE_GET_LIST",
+        "pt": "Obter uma lista de disputas",
+        "en": "Get a list of disputes"
+      }
+    ]
+  },
+  {
+    "code": "EFX",
+    "pt": "eFX",
+    "en": "eFX",
+    "scopes": [
+      {
+        "name": "EFX_PAYMENT_CREATE",
+        "pt": "Criar uma cotação eFX e um pagamento de entrada",
+        "en": "Create an eFX quote and payment-in"
+      },
+      {
+        "name": "EFX_PAYMENT_LIST",
+        "pt": "Obter um ou uma lista de pagamentos de entrada eFX",
+        "en": "Get one or a list of eFX payments-in"
+      }
+    ]
+  },
+  {
+    "code": "FILE",
+    "pt": "Arquivo",
+    "en": "File",
+    "scopes": [
+      {
+        "name": "FILE_POST",
+        "pt": "Enviar um novo arquivo",
+        "en": "Upload a new file"
+      }
+    ]
+  },
+  {
+    "code": "FRAUD_ABECS",
+    "pt": "Fraude ABECS",
+    "en": "Fraud ABECS",
+    "scopes": [
+      {
+        "name": "FRAUD_ABECS_GET",
+        "pt": "Obter consultas de fraude ABECS por taxID",
+        "en": "Get ABECS fraud inquiries by taxID"
+      }
+    ]
+  },
+  {
+    "code": "FUNDS_RECOVERY",
+    "pt": "Recuperação de Fundos",
+    "en": "Funds Recovery",
+    "scopes": [
+      {
+        "name": "FUNDS_RECOVERY_POST",
+        "pt": "Abrir uma solicitação de recuperação de valores MED (devolução especial)",
+        "en": "Open a MED (special return) funds recovery request"
+      },
+      {
+        "name": "FUNDS_RECOVERY_GET",
+        "pt": "Obter uma solicitação de recuperação de valores",
+        "en": "Get one funds recovery request"
+      },
+      {
+        "name": "FUNDS_RECOVERY_GET_LIST",
+        "pt": "Obter uma lista de solicitações de recuperação de valores",
+        "en": "Get a list of funds recovery requests"
+      },
+      {
+        "name": "FUNDS_RECOVERY_DELETE",
+        "pt": "Cancelar uma solicitação de recuperação de valores",
+        "en": "Cancel a funds recovery request"
+      }
+    ]
+  },
+  {
+    "code": "GIFTBACK",
+    "pt": "Giftback",
+    "en": "Giftback",
+    "scopes": [
+      {
+        "name": "GIFTBACK_BALANCE_GET",
+        "pt": "Obter saldo de giftback por taxID",
+        "en": "Get giftback balance by taxID"
+      }
+    ]
+  },
+  {
+    "code": "INVOICE",
+    "pt": "Nota fiscal eletrônica",
+    "en": "Invoice",
+    "scopes": [
+      {
+        "name": "INVOICE_POST",
+        "pt": "Emitir uma nota fiscal",
+        "en": "Create a new Invoice"
+      },
+      {
+        "name": "INVOICE_GET",
+        "pt": "Obter uma nota fiscal",
+        "en": "Get one invoice"
+      },
+      {
+        "name": "INVOICE_GET_LIST",
+        "pt": "Obter uma lista de notas fiscais",
+        "en": "Get a list of invoices"
+      },
+      {
+        "name": "INVOICE_PDF_GET",
+        "pt": "Obter o PDF de uma nota fiscal",
+        "en": "Get the PDF of an invoice"
+      },
+      {
+        "name": "INVOICE_XML_GET",
+        "pt": "Obter o XML de uma nota fiscal",
+        "en": "Get the XML of an invoice"
+      },
+      {
+        "name": "INVOICE_CANCEL_POST",
+        "pt": "Cancelar uma nota fiscal",
+        "en": "Cancel an Invoice"
+      }
+    ]
+  },
+  {
+    "code": "LOAN",
+    "pt": "Empréstimo",
+    "en": "Loan",
+    "scopes": [
+      {
+        "name": "LOAN_SIMULATION_POST",
+        "pt": "Precificar um plano de empréstimo para um tomador",
+        "en": "Price a loan plan for a borrower"
+      },
+      {
+        "name": "LOAN_OPERATION_POST",
+        "pt": "Originar um empréstimo para um tomador",
+        "en": "Originate a loan for a borrower"
+      },
+      {
+        "name": "LOAN_OPERATION_GET",
+        "pt": "Consultar empréstimos e o estado do pagamento",
+        "en": "Get loans and their repayment state"
+      }
+    ]
+  },
+  {
+    "code": "NOTIFICATION",
+    "pt": "Notificação",
+    "en": "Notification",
+    "scopes": [
+      {
+        "name": "NOTIFICATION_GET",
+        "pt": "Consultar as notificações da régua de cobrança da empresa",
+        "en": "Get the company's billing rule notifications"
+      },
+      {
+        "name": "NOTIFICATION_PATCH",
+        "pt": "Atualizar as notificações da régua de cobrança da empresa",
+        "en": "Update the company's billing rule notifications"
+      }
+    ]
+  },
+  {
+    "code": "PARTNER",
+    "pt": "Parceiro",
+    "en": "Partner",
+    "scopes": [
+      {
+        "name": "PARTNER_COMPANY_POST",
+        "pt": "Criar um pré-registro com uma referência de parceiro (sua empresa)",
+        "en": "Create a pre registration with a partner reference (your company)"
+      },
+      {
+        "name": "PARTNER_COMPANY_GET",
+        "pt": "Obter um pré-registro específico via parâmetro taxID",
+        "en": "Get an specific preregistration via taxID param"
+      },
+      {
+        "name": "PARTNER_COMPANY_GET_LIST",
+        "pt": "Obter todos os pré-registros gerenciados por você",
+        "en": "Get every preregistration that is managed by you"
+      },
+      {
+        "name": "PARTNER_APPLICATION_POST",
+        "pt": "Criar uma nova aplicação para alguma empresa de seus pré-registros",
+        "en": "Create a new application to some of your preregistration's company"
+      }
+    ]
+  },
+  {
+    "code": "PAYMENT",
+    "pt": "Pagamento",
+    "en": "Payment",
+    "scopes": [
+      {
+        "name": "PAYMENT_GET",
+        "pt": "Obter um Pagamento",
+        "en": "Get one Payment"
+      },
+      {
+        "name": "PAYMENT_GET_LIST",
+        "pt": "Obter uma lista de pagamentos",
+        "en": "Get a list of payments"
+      },
+      {
+        "name": "PAYMENT_POST",
+        "pt": "Criar uma Solicitação de Pagamento",
+        "en": "Create a Payment Request"
+      },
+      {
+        "name": "PAYMENT_APPROVE_POST",
+        "pt": "Aprovar uma Solicitação de Pagamento",
+        "en": "Approve a Payment Request"
+      },
+      {
+        "name": "ACCOUNT_DATA_CHECK_POST",
+        "pt": "Validar uma chave Pix ou dados de conta bancária com um Pix de R$ 0,01",
+        "en": "Check a Pix key or bank account data with a R$ 0.01 Pix"
+      }
+    ]
+  },
+  {
+    "code": "PIX_AUTH",
+    "pt": "Autenticação Pix",
+    "en": "Pix Authentication",
+    "scopes": [
+      {
+        "name": "PIX_AUTH_POST",
+        "pt": "Criar uma autenticação Pix",
+        "en": "Create a Pix authentication"
+      },
+      {
+        "name": "PIX_AUTH_GET",
+        "pt": "Consultar uma autenticação Pix",
+        "en": "Get one Pix authentication"
+      }
+    ]
+  },
+  {
+    "code": "PIX_KEY",
+    "pt": "Chave Pix",
+    "en": "Pix Key",
+    "scopes": [
+      {
+        "name": "PIX_KEY_GET_LIST",
+        "pt": "Obter uma lista de chaves Pix",
+        "en": "Get a list of Pix keys"
+      },
+      {
+        "name": "PIX_KEY_POST",
+        "pt": "Criar uma nova chave Pix",
+        "en": "Create a new Pix key"
+      },
+      {
+        "name": "PIX_KEY_DELETE",
+        "pt": "Excluir uma chave Pix",
+        "en": "Delete a Pix key"
+      },
+      {
+        "name": "PIX_KEY_DEFAULT_PUT",
+        "pt": "Definir uma chave Pix como padrão",
+        "en": "Set a Pix key as default"
+      },
+      {
+        "name": "PIX_KEY_WITHDRAW_POST",
+        "pt": "Criar uma chave Pix de saque para a conta",
+        "en": "Create a withdraw Pix key for the account"
+      },
+      {
+        "name": "PIX_KEY_WITHDRAW_PUT",
+        "pt": "Definir a chave Pix de saque da conta",
+        "en": "Set the withdraw Pix key of the account"
+      },
+      {
+        "name": "PIX_KEY_CHECK_POST",
+        "pt": "Verificar uma chave Pix via POST",
+        "en": "Check a Pix key via POST"
+      },
+      {
+        "name": "PIX_KEY_CHECK_GET",
+        "pt": "Verificar uma chave Pix via GET",
+        "en": "Check a Pix key via GET"
+      },
+      {
+        "name": "PIX_KEY_TOKENS_GET",
+        "pt": "Obter tokens de chave Pix",
+        "en": "Get Pix key tokens"
+      },
+      {
+        "name": "PIX_KEY_TOKENS_LOGS_GET",
+        "pt": "Obter logs de tokens de chave Pix",
+        "en": "Get Pix key tokens logs"
+      }
+    ]
+  },
+  {
+    "code": "PIX_QRCODE",
+    "pt": "QR Code Pix",
+    "en": "Pix QR Code",
+    "scopes": [
+      {
+        "name": "PIX_QRCODE_GET",
+        "pt": "Obter um QR Code Pix",
+        "en": "Get one Pix QR Code"
+      },
+      {
+        "name": "PIX_QRCODE_GET_LIST",
+        "pt": "Obter uma lista de QR Codes Pix",
+        "en": "Get a list of Pix QR Codes"
+      },
+      {
+        "name": "PIX_QRCODE_POST",
+        "pt": "Criar um QR Code Pix",
+        "en": "Create a Pix QR Code"
+      },
+      {
+        "name": "PIX_QRCODE_DELETE",
+        "pt": "Excluir um QR Code Pix",
+        "en": "Delete a Pix QR Code"
+      }
+    ]
+  },
+  {
+    "code": "PSP",
+    "pt": "PSP",
+    "en": "PSP",
+    "scopes": [
+      {
+        "name": "PSP_GET_LIST",
+        "pt": "Obter uma lista de PSPs (Provedores de Serviço de Pagamento)",
+        "en": "Get a list of PSPs (Payment Service Providers)"
+      }
+    ]
+  },
+  {
+    "code": "RECEIPT",
+    "pt": "Comprovante",
+    "en": "Receipt",
+    "scopes": [
+      {
+        "name": "RECEIPT_GET",
+        "pt": "Obter um comprovante por endToEndId",
+        "en": "Get a receipt by endToEndId"
+      },
+      {
+        "name": "RECEIPT_GET_BY_TYPE",
+        "pt": "Obter um comprovante por tipo e endToEndId",
+        "en": "Get a receipt by type and endToEndId"
+      }
+    ]
+  },
+  {
+    "code": "REFUND",
+    "pt": "Reembolso",
+    "en": "Refund",
+    "scopes": [
+      {
+        "name": "REFUND_GET",
+        "pt": "Obter um reembolso",
+        "en": "Get one refund"
+      },
+      {
+        "name": "REFUND_GET_LIST",
+        "pt": "Obter uma lista de reembolsos",
+        "en": "Get a list of refunds"
+      },
+      {
+        "name": "REFUND_POST",
+        "pt": "Criar um novo reembolso",
+        "en": "Create a new refund"
+      }
+    ]
+  },
+  {
+    "code": "STABLECOIN",
+    "pt": "Stablecoin",
+    "en": "Stablecoin",
+    "scopes": [
+      {
+        "name": "STABLECOIN_DEPOSIT_CREATE",
+        "pt": "Criar um depósito de stablecoin",
+        "en": "Create a stablecoin deposit"
+      },
+      {
+        "name": "STABLECOIN_SUBACCOUNT_LIST",
+        "pt": "Obter uma lista de subcontas de stablecoin",
+        "en": "Get a list of stablecoin subaccounts"
+      },
+      {
+        "name": "STABLECOIN_SUBACCOUNT_CREATE",
+        "pt": "Solicitar uma nova subconta de stablecoin",
+        "en": "Request a new stablecoin subaccount"
+      },
+      {
+        "name": "STABLECOIN_SWAP_CREATE",
+        "pt": "Criar um swap de stablecoin",
+        "en": "Create a stablecoin swap"
+      },
+      {
+        "name": "STABLECOIN_PAYOUT_CREATE",
+        "pt": "Pagar o saldo INTERNAL de stablecoin em BRL via Pix",
+        "en": "Pay out stablecoin INTERNAL balance to BRL via Pix"
+      }
+    ]
+  },
+  {
+    "code": "STATEMENT",
+    "pt": "Extrato",
+    "en": "Statement",
+    "scopes": [
+      {
+        "name": "STATEMENT_GET",
+        "pt": "Obter extrato por empresa",
+        "en": "Get statement by company"
+      }
+    ]
+  },
+  {
+    "code": "SUBACCOUNT",
+    "pt": "Subconta",
+    "en": "Subaccount",
+    "scopes": [
+      {
+        "name": "SUBACCOUNT_GET",
+        "pt": "Obter detalhes da subconta",
+        "en": "Get subaccount details"
+      },
+      {
+        "name": "SUBACCOUNT_GET_LIST",
+        "pt": "Obter uma lista de subcontas",
+        "en": "Get a list of subaccounts"
+      },
+      {
+        "name": "SUBACCOUNT_POST",
+        "pt": "Criar uma subconta",
+        "en": "Create a subaccount"
+      },
+      {
+        "name": "SUBACCOUNT_WITHDRAW_POST",
+        "pt": "Sacar de uma Subconta",
+        "en": "Withdraw from a Sub Account"
+      },
+      {
+        "name": "SUBACCOUNT_TRANSFER_POST",
+        "pt": "Transferir entre subcontas",
+        "en": "Transfer between subaccounts"
+      },
+      {
+        "name": "SUBACCOUNT_DELETE",
+        "pt": "Excluir uma Subconta",
+        "en": "Delete a Sub Account"
+      },
+      {
+        "name": "SUBACCOUNT_DEBIT_POST",
+        "pt": "Debitar de uma Subconta e enviar para a conta principal",
+        "en": "Debit from a Sub Account and send to the main account"
+      },
+      {
+        "name": "SUBACCOUNT_CREDIT_POST",
+        "pt": "Creditar em uma Subconta a partir da conta principal",
+        "en": "Credit a Sub Account from the main account"
+      },
+      {
+        "name": "SUBACCOUNT_STATEMENT_GET",
+        "pt": "Obter o extrato de uma Subconta",
+        "en": "Get the statement of a Sub Account"
+      }
+    ]
+  },
+  {
+    "code": "SUBSCRIPTION",
+    "pt": "Assinatura",
+    "en": "Subscription",
+    "scopes": [
+      {
+        "name": "SUBSCRIPTION_GET",
+        "pt": "Obter uma assinatura",
+        "en": "Get one subscription"
+      },
+      {
+        "name": "SUBSCRIPTION_GET_LIST",
+        "pt": "Obter uma lista de assinaturas",
+        "en": "Get a list of subscriptions"
+      },
+      {
+        "name": "SUBSCRIPTION_POST",
+        "pt": "Criar uma nova Assinatura",
+        "en": "Create a new Subscription"
+      },
+      {
+        "name": "SUBSCRIPTION_VALUE_PUT",
+        "pt": "Atualizar o valor das próximas parcelas da assinatura. Só é possível se o pix automático aceitar valor dinâmico",
+        "en": "Update the value of the next installments of the subscription. It is only possible if pix automatic accepts dynamic value"
+      },
+      {
+        "name": "SUBSCRIPTION_CANCEL_PUT",
+        "pt": "Cancelar uma Assinatura",
+        "en": "Cancel a Subscription"
+      },
+      {
+        "name": "SUBSCRIPTION_INSTALLMENT_GET_LIST",
+        "pt": "Obter uma lista de parcelas de uma assinatura",
+        "en": "Get a list of installments for a subscription"
+      },
+      {
+        "name": "SUBSCRIPTION_INSTALLMENT_GET",
+        "pt": "Obter uma parcela",
+        "en": "Get one installment"
+      },
+      {
+        "name": "SUBSCRIPTION_INSTALLMENT_COBR_POST",
+        "pt": "Cobrar uma parcela",
+        "en": "Charge an installment"
+      },
+      {
+        "name": "SUBSCRIPTION_INSTALLMENT_COBR_RETRY_POST",
+        "pt": "Tentar cobrar uma parcela novamente",
+        "en": "Retry charging an installment"
+      },
+      {
+        "name": "SUBSCRIPTION_PAYMENT_BOOK_GET",
+        "pt": "Gerar o carnê de uma assinatura",
+        "en": "Generate the payment book of a subscription"
+      }
+    ]
+  },
+  {
+    "code": "TED",
+    "pt": "TED",
+    "en": "TED",
+    "scopes": [
+      {
+        "name": "TED_GET",
+        "pt": "Obter uma TED",
+        "en": "Get one TED"
+      },
+      {
+        "name": "TED_GET_LIST",
+        "pt": "Obter uma lista de TEDs",
+        "en": "Get a list of TEDs"
+      },
+      {
+        "name": "TED_POST",
+        "pt": "Enviar uma TED",
+        "en": "Send a TED"
+      },
+      {
+        "name": "TED_REFUND_POST",
+        "pt": "Devolver uma TED recebida",
+        "en": "Refund a received TED"
+      }
+    ]
+  },
+  {
+    "code": "TRANSACTION",
+    "pt": "Transação",
+    "en": "Transaction",
+    "scopes": [
+      {
+        "name": "TRANSACTION_GET",
+        "pt": "Obter uma Transação",
+        "en": "Get a Transaction"
+      },
+      {
+        "name": "TRANSACTION_GET_LIST",
+        "pt": "Obter uma lista de transações",
+        "en": "Get a list of transactions"
+      }
+    ]
+  },
+  {
+    "code": "TRANSFER",
+    "pt": "Transferência",
+    "en": "Transfer",
+    "scopes": [
+      {
+        "name": "TRANSFER_POST",
+        "pt": "Transferir entre contas da empresa",
+        "en": "Transfer between company accounts"
+      }
+    ]
+  },
+  {
+    "code": "KYC",
+    "pt": "KYC",
+    "en": "KYC",
+    "scopes": [
+      {
+        "name": "KYC_ONBOARDING_POST",
+        "pt": "Criar um onboarding KYC para uma empresa",
+        "en": "Create a new KYC onboarding for a company"
+      },
+      {
+        "name": "KYC_ONBOARDING_SUBMIT_POST",
+        "pt": "Enviar um onboarding KYC para análise de compliance",
+        "en": "Submit a KYC onboarding for compliance review"
+      },
+      {
+        "name": "KYC_DOCUMENTS_GET",
+        "pt": "Listar documentos da empresa anexados a um onboarding KYC",
+        "en": "List company documents attached to a KYC onboarding"
+      },
+      {
+        "name": "KYC_DOCUMENTS_POST",
+        "pt": "Anexar um documento da empresa a um onboarding KYC",
+        "en": "Attach a company document to a KYC onboarding"
+      },
+      {
+        "name": "KYC_REPRESENTATIVES_GET",
+        "pt": "Listar representantes de um onboarding KYC",
+        "en": "List representatives of a KYC onboarding"
+      },
+      {
+        "name": "KYC_REPRESENTATIVES_POST",
+        "pt": "Adicionar um representante a um onboarding KYC",
+        "en": "Add a representative to a KYC onboarding"
+      },
+      {
+        "name": "KYC_REPRESENTATIVES_PATCH",
+        "pt": "Atualizar os dados dos representantes de um onboarding KYC",
+        "en": "Update the data of representatives of a KYC onboarding"
+      },
+      {
+        "name": "KYC_PIX_AUTHENTICATION_GET",
+        "pt": "Consultar o resultado de uma autenticação Pix",
+        "en": "Get the result of a Pix authentication"
+      },
+      {
+        "name": "KYC_PIX_AUTHENTICATION_POST",
+        "pt": "Criar uma autenticação Pix para um representante KYC",
+        "en": "Create a Pix authentication for a KYC representative"
+      },
+      {
+        "name": "KYC_BC_PROTECTION_GET",
+        "pt": "Consultar o status do BC Protege+ de um onboarding KYC",
+        "en": "Get the BC Protege+ status of a KYC onboarding"
+      },
+      {
+        "name": "KYC_BC_PROTECTION_POST",
+        "pt": "Reenviar a verificação do BC Protege+ para um onboarding KYC",
+        "en": "Resend the BC Protege+ verification for a KYC onboarding"
+      },
+      {
+        "name": "KYC_TERMS_GET",
+        "pt": "Listar os termos de um onboarding KYC e se foram aceitos",
+        "en": "List the terms of a KYC onboarding and whether they were accepted"
+      },
+      {
+        "name": "KYC_TERMS_POST",
+        "pt": "Aceitar os termos de um onboarding KYC",
+        "en": "Accept the terms of a KYC onboarding"
+      },
+      {
+        "name": "KYC_RFI_GET",
+        "pt": "Consultar uma solicitação de informações de um onboarding KYC",
+        "en": "Read a request for information for a KYC onboarding"
+      },
+      {
+        "name": "KYC_RFI_POST",
+        "pt": "Responder a uma solicitação de informações de um onboarding KYC",
+        "en": "Answer a request for information for a KYC onboarding"
+      },
+      {
+        "name": "KYC_VALIDATION_POST",
+        "pt": "Analisar um CPF/CNPJ e criar uma validação de KYC",
+        "en": "Screen a Tax ID and create a KYC validation"
+      },
+      {
+        "name": "KYC_VALIDATION_GET",
+        "pt": "Buscar uma validação de KYC pelo correlation ID",
+        "en": "Get a KYC validation by correlation ID"
+      }
+    ]
+  },
+  {
+    "code": "WEBHOOK",
+    "pt": "Webhook",
+    "en": "Webhook",
+    "scopes": [
+      {
+        "name": "WEBHOOK_GET",
+        "pt": "Obter um webhook",
+        "en": "Get one webhook"
+      },
+      {
+        "name": "WEBHOOK_GET_LIST",
+        "pt": "Obter uma lista de webhooks",
+        "en": "Get a list of webhooks"
+      },
+      {
+        "name": "WEBHOOK_POST",
+        "pt": "Criar um novo Webhook",
+        "en": "Create a new Webhook"
+      },
+      {
+        "name": "WEBHOOK_DELETE",
+        "pt": "Excluir um Webhook",
+        "en": "Delete a Webhook"
+      },
+      {
+        "name": "WEBHOOK_IPS_GET",
+        "pt": "Obter uma lista de IPs de webhook",
+        "en": "Get a list of webhook IPs"
+      },
+      {
+        "name": "WEBHOOK_EVENTS_GET_LIST",
+        "pt": "Obter uma lista de eventos de webhook",
+        "en": "Get a list of webhook events"
+      },
+      {
+        "name": "WEBHOOK_TOGGLE_ACTIVATION_GET",
+        "pt": "Alternar ativação do webhook",
+        "en": "Toggle webhook activation"
+      }
+    ]
+  }
+]

@@ -7,6 +7,8 @@ tags:
   - scopes
 ---
 
+import ScopeExplorer from '@site/src/components/ScopeExplorer';
+
 Para aumentar a segurança das suas integrações, você pode restringir um AppID para que ele tenha acesso apenas às rotas da API que ele realmente precisa, atribuindo **escopos** (scopes) a ele.
 
 Um AppID com escopos definidos só consegue acessar os endpoints liberados para o(s) escopo(s) atribuído(s). Por exemplo, ao atribuir apenas o escopo `CHARGE_POST` a um AppID, ele poderá exclusivamente criar cobranças, e nada mais.
@@ -23,181 +25,25 @@ Você também pode editar os escopos de uma API/Plugin já criada. Para isso, ac
 
 :::caution
 Caso nenhum escopo seja definido, o AppID mantém acesso completo a todas as rotas liberadas para o tipo de API/Plugin escolhido.
+
+Alguns endpoints exigem o escopo mesmo nesse caso: os de stablecoin, os de comprovantes (`/api/v1/receipt`) e `POST /api/v1/kyc/onboarding`. Para usá-los, atribua o escopo ao AppID.
 :::
 
-## Catálogo de escopos disponíveis
+## Escopos e endpoints
 
-Os escopos abaixo estão organizados por recurso:
+Busque pelo escopo para ver o que ele libera, ou pelo endpoint para ver qual escopo ele exige. Você também pode colar a URL de uma chamada, como `https://api.woovi.com/api/v1/charge/123`.
 
-### ACCOUNT
+<ScopeExplorer />
 
-- `ACCOUNT_GET`
-- `ACCOUNT_GET_LIST`
-- `ACCOUNT_POST`
-- `ACCOUNT_DELETE`
-- `ACCOUNT_WITHDRAW_POST`
+## Erros de escopo
 
-### ACCOUNT_LIMITS
+Se o AppID tem escopos definidos e nenhum deles libera o endpoint chamado, a API responde `403` e informa o escopo que falta:
 
-- `ACCOUNT_LIMITS_GET`
-- `ACCOUNT_LIMITS_REQUEST_POST`
+```text
+Application does not have required scope: CHARGE_POST
+```
 
-### ACCOUNT_REGISTER
-
-- `ACCOUNT_REGISTER_POST`
-- `ACCOUNT_REGISTER_PATCH`
-- `ACCOUNT_REGISTER_GET`
-- `ACCOUNT_REGISTER_DELETE`
-- `ACCOUNT_REGISTER_UNLOCKED_POST`
-
-### APPLICATION
-
-- `APPLICATION_POST`
-- `APPLICATION_DELETE`
-- `APPLICATION_ROTATE_POST`
-
-### AUTH
-
-- `TOKEN_VALIDATE_GET`
-
-### CASHBACK_FIDELITY
-
-- `CASHBACK_FIDELITY_BALANCE_GET`
-- `CASHBACK_FIDELITY_POST`
-
-### CHARGE
-
-- `CHARGE_GET`
-- `CHARGE_GET_LIST`
-- `CHARGE_POST`
-- `CHARGE_PATCH`
-- `CHARGE_DELETE`
-- `CHARGE_BRCODE_IMAGE_GET`
-- `CHARGE_IMAGE_GET`
-
-### CHARGE_REFUND
-
-- `CHARGE_REFUND_GET_LIST`
-- `CHARGE_REFUND_POST`
-
-### COMPANY
-
-- `COMPANY_GET`
-
-### CUSTOMER
-
-- `CUSTOMER_GET`
-- `CUSTOMER_GET_LIST`
-- `CUSTOMER_POST`
-- `CUSTOMER_PATCH`
-
-### DECODE
-
-- `DECODE_EMV_POST`
-
-### DISPUTE
-
-- `DISPUTE_POST`
-- `DISPUTE_GET`
-- `DISPUTE_GET_LIST`
-
-### FILE
-
-- `FILE_POST`
-
-### GIFTBACK
-
-- `GIFTBACK_BALANCE_GET`
-
-### PARTNER
-
-- `PARTNER_COMPANY_POST`
-- `PARTNER_COMPANY_GET`
-- `PARTNER_COMPANY_GET_LIST`
-- `PARTNER_APPLICATION_POST`
-
-### PAYMENT
-
-- `PAYMENT_GET`
-- `PAYMENT_GET_LIST`
-- `PAYMENT_POST`
-- `PAYMENT_APPROVE_POST`
-
-### PIX_KEY
-
-- `PIX_KEY_GET_LIST`
-- `PIX_KEY_POST`
-- `PIX_KEY_DELETE`
-- `PIX_KEY_DEFAULT_PUT`
-- `PIX_KEY_WITHDRAW_POST`
-- `PIX_KEY_WITHDRAW_PUT`
-- `PIX_KEY_CHECK_POST`
-- `PIX_KEY_CHECK_GET`
-- `PIX_KEY_TOKENS_GET`
-- `PIX_KEY_TOKENS_LOGS_GET`
-
-### PIX_QRCODE
-
-- `PIX_QRCODE_GET`
-- `PIX_QRCODE_GET_LIST`
-- `PIX_QRCODE_POST`
-- `PIX_QRCODE_DELETE`
-
-### PSP
-
-- `PSP_GET_LIST`
-
-### REFUND
-
-- `REFUND_GET`
-- `REFUND_GET_LIST`
-- `REFUND_POST`
-
-### STATEMENT
-
-- `STATEMENT_GET`
-
-### SUBACCOUNT
-
-- `SUBACCOUNT_GET`
-- `SUBACCOUNT_GET_LIST`
-- `SUBACCOUNT_POST`
-- `SUBACCOUNT_WITHDRAW_POST`
-- `SUBACCOUNT_TRANSFER_POST`
-- `SUBACCOUNT_DELETE`
-- `SUBACCOUNT_DEBIT_POST`
-
-### SUBSCRIPTION
-
-- `SUBSCRIPTION_GET`
-- `SUBSCRIPTION_GET_LIST`
-- `SUBSCRIPTION_POST`
-- `SUBSCRIPTION_VALUE_PUT`
-- `SUBSCRIPTION_CANCEL_PUT`
-- `SUBSCRIPTION_INSTALLMENT_GET_LIST`
-- `SUBSCRIPTION_INSTALLMENT_GET`
-- `SUBSCRIPTION_INSTALLMENT_COBR_POST`
-- `SUBSCRIPTION_INSTALLMENT_COBR_RETRY_POST`
-- `SUBSCRIPTION_PAYMENT_BOOK_GET`
-
-### TRANSACTION
-
-- `TRANSACTION_GET`
-- `TRANSACTION_GET_LIST`
-
-### TRANSFER
-
-- `TRANSFER_POST`
-
-### WEBHOOK
-
-- `WEBHOOK_GET`
-- `WEBHOOK_GET_LIST`
-- `WEBHOOK_POST`
-- `WEBHOOK_DELETE`
-- `WEBHOOK_IPS_GET`
-- `WEBHOOK_EVENTS_GET_LIST`
-- `WEBHOOK_TOGGLE_ACTIVATION_GET`
+Adicione o escopo ao AppID e repita a chamada.
 
 :::info
 Artigo Original [https://ajuda.woovi.com/hc/duvidas-frequentes/articles/1769459329-adicionado-escopos-no-app_id](https://ajuda.woovi.com/hc/duvidas-frequentes/articles/1769459329-adicionado-escopos-no-app_id)

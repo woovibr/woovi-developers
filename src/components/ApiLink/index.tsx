@@ -17,7 +17,7 @@ import { usePluginData } from '@docusaurus/useGlobalData';
 
 // Scalar's own slug: lowercase, drop the characters in its punctuation class,
 // spaces to hyphens. `payment (request access)` -> `payment-request-access`.
-const slugify = (value: string): string =>
+export const slugify = (value: string): string =>
   value
     .toLowerCase()
     .replace(/[\0-\x1F!-,./:-@[-^`{-\xA9]/g, '')
