@@ -24,6 +24,8 @@ As rotas de qualificação de carteiras e finalidade exigidas pelo reporte ACAM 
 
 > A URL base de produção é `https://api.woovi.com`. Caso o App não tenha o escopo necessário, a resposta é `401` com `Application is missing required scope: ...`.
 
+> Para receber um valor exato em USDT ou USDC, use `outputAmount` no lugar de `value` na cotação e no depósito. Veja [Receber um valor exato em USDT](./stablecoin-exact-amount.md).
+
 ### Cotação (Quote)
 
 GET `/api/v1/stablecoin/quote`
@@ -32,7 +34,7 @@ Retorna uma cotação BRL → stablecoin **sem criar um depósito**. Use para ex
 
 Query params:
 
-- `value` (obrigatório) — valor a cotar, **em centavos** de BRL (ex.: `10000` = R$ 100,00)
+- `value` (obrigatório sem `outputAmount`) — valor a cotar, **em centavos** de BRL (ex.: `10000` = R$ 100,00)
 - `currency` (opcional) — `USDT` | `USDC` (padrão: `USDT`)
 
 ```bash
@@ -72,7 +74,7 @@ Body:
 
 | campo | tipo | obrigatório | descrição |
 | --- | --- | --- | --- |
-| `value` | number | sim | valor em **centavos** de BRL (ex.: `10000` = R$ 100,00) |
+| `value` | number | sim, sem `outputAmount` | valor em **centavos** de BRL (ex.: `10000` = R$ 100,00) |
 | `currency` | string | sim | `USDT` \| `USDC` |
 | `network` | string | não | `POLYGON` (padrão) \| `ETHEREUM` \| `BASE` \| `CELO` \| `TRON` |
 | `subAccountId` | string | não | subconta a usar; resolvida pela empresa quando omitida |
