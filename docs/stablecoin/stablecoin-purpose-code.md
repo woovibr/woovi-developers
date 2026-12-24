@@ -9,9 +9,37 @@ tags:
   - compliance
 ---
 
-Um depósito recebido sem finalidade fica retido (`DEPOSIT_HOLD`) até você informar o `purposeCode`. Este guia mostra os três passos. As regras completas, os escopos do AppID e a tabela de erros estão em [ACAM 212](./stablecoin-acam212.md).
+Um depósito recebido sem finalidade fica retido (`DEPOSIT_HOLD`) até você informar o `purposeCode`. Você pode informar pela tela da Woovi ou pela API. As regras completas, os escopos do AppID e a tabela de erros estão em [ACAM 212](./stablecoin-acam212.md).
 
-## 1. Liste as pendências
+## Pela tela
+
+A tela aparece para administradores e usuários com permissão de pagamentos, em empresas com Stablecoin e este recurso liberados.
+
+### 1. Abra Stablecoin > Pendências de finalidade
+
+O aviso no topo mostra quantas operações esperam uma finalidade.
+
+![Lista de pendências de finalidade com um depósito retido](./__assets__/purpose-code-1-list.png)
+
+### 2. Clique em **Informar finalidade**
+
+![Janela Informar finalidade, ainda sem valor escolhido](./__assets__/purpose-code-2-dialog.png)
+
+### 3. Escolha o **Valor da operação**
+
+A lista de finalidades mostra só os códigos aceitos na faixa escolhida.
+
+![Faixa até US$ 50 mil escolhida e a lista de finalidades aberta](./__assets__/purpose-code-3-band.png)
+
+### 4. Escolha a **Finalidade da operação** e clique em **Enviar finalidade**
+
+![Finalidade 46002 escolhida e o botão Enviar finalidade habilitado](./__assets__/purpose-code-4-selected.png)
+
+Se a finalidade for recusada, a linha fica com o status **Falhou** e mostra o motivo. Clique em **Informar finalidade** de novo para corrigir.
+
+## Pela API
+
+### 1. Liste as pendências
 
 ```bash
 curl --url 'https://api.woovi.com/api/v1/stablecoin/purpose-code-requests?status=PENDING' \
@@ -41,7 +69,7 @@ curl --url 'https://api.woovi.com/api/v1/stablecoin/purpose-code-requests?status
 
 Guarde o `id`: ele vai na URL do passo 3.
 
-## 2. Escolha o código pela faixa de valor
+### 2. Escolha o código pela faixa de valor
 
 ```bash
 curl --url 'https://api.woovi.com/api/v1/stablecoin/qualification-options' \
@@ -95,7 +123,7 @@ O Banco Central tem uma tabela para cada faixa de valor em USD. Use apenas códi
 
 No exemplo, `12995` só serve para operações de até USD 50 mil, e `46002` serve para as duas faixas.
 
-## 3. Informe a finalidade
+### 3. Informe a finalidade
 
 ```bash
 curl --request PATCH \
@@ -123,7 +151,7 @@ Quando a finalidade é aceita, a pendência volta como `RESOLVED`:
 }
 ```
 
-### Se a resposta for recusada
+#### Se a resposta for recusada
 
 A resposta é `422`, a pendência fica `FAILED` e o motivo vem em `failureReason`:
 
@@ -148,7 +176,3 @@ A resposta é `422`, a pendência fica `FAILED` e o motivo vem em `failureReason
 ```
 
 O texto de `failureReason` varia com a causa. Neste exemplo de teste, a subconta não existe na Avenia. Leia o motivo, confira se o `bands` do código inclui a faixa da operação e repita o `PATCH`: uma pendência `FAILED` pode ser respondida de novo.
-
-## Pelo console
-
-Em **Stablecoin > Pendências de finalidade > Informar finalidade**, escolha o valor da operação e depois a finalidade. A lista mostra só os códigos da faixa escolhida.
