@@ -166,6 +166,16 @@ Esse evento é enviado quando uma TED que você enviou é devolvida pela institu
 
 [Ver webhooks de TED →](/docs/ted/ted-webhooks)
 
+## Eventos de chargeback do cartão de crédito
+
+### CARD_CHARGEBACK_CREATED
+Esse evento é enviado quando o portador do cartão contesta uma compra e o chargeback é aberto. O corpo traz a cobrança original.
+
+### CARD_CHARGEBACK_CLOSED
+Esse evento é enviado quando o chargeback termina. O `chargeback.outcome` diz se você ganhou (`WON`) ou perdeu (`LOST`).
+
+[Ver webhooks de chargeback →](/docs/card/card-chargeback-webhooks)
+
 ## Eventos de nota fiscal
 
 ### INVOICE_CONFIRMED
