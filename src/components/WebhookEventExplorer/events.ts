@@ -1934,6 +1934,72 @@ const events: WebhookEvent[] = [
       },
     },
   },
+  {
+    id: 'card-chargeback-created',
+    event: 'CARD_CHARGEBACK_CREATED',
+    category: 'Cartão de crédito',
+    description: 'Enviado quando um chargeback de cartão de crédito é aberto. O charge é a cobrança original.',
+    docsPath: '/docs/card/card-chargeback-webhooks',
+    payload: {
+      event: 'CARD_CHARGEBACK_CREATED',
+      charge: {
+        correlationID: 'c782e0ac-833d-4a89-9e73-9b60b2b41d3a',
+        identifier: 'c782e0ac833d4a899e739b60b2b41d3a',
+        transactionID: 'c782e0ac833d4a899e739b60b2b41d3a',
+        value: 15000,
+        status: 'COMPLETED',
+        paymentMethodSelected: 'CREDIT_CARD',
+        installments: 3,
+        paidAt: '2026-12-01T12:00:00.000Z',
+      },
+      chargeback: {
+        id: '6770a1b2c3d4e5f6a7b8c9d0',
+        status: 'OPEN',
+        outcome: null,
+        value: 15000,
+        details: 'Compra não reconhecida pelo portador',
+        openedAt: '2026-12-28T12:00:00.000Z',
+        deadlineAt: '2027-01-10T12:00:00.000Z',
+        concludedAt: null,
+      },
+      account: {
+        accountId: '6290ccfd42831958a405debc',
+      },
+    },
+  },
+  {
+    id: 'card-chargeback-closed',
+    event: 'CARD_CHARGEBACK_CLOSED',
+    category: 'Cartão de crédito',
+    description: 'Enviado quando um chargeback de cartão de crédito termina. O outcome é WON ou LOST.',
+    docsPath: '/docs/card/card-chargeback-webhooks',
+    payload: {
+      event: 'CARD_CHARGEBACK_CLOSED',
+      charge: {
+        correlationID: 'c782e0ac-833d-4a89-9e73-9b60b2b41d3a',
+        identifier: 'c782e0ac833d4a899e739b60b2b41d3a',
+        transactionID: 'c782e0ac833d4a899e739b60b2b41d3a',
+        value: 15000,
+        status: 'COMPLETED',
+        paymentMethodSelected: 'CREDIT_CARD',
+        installments: 3,
+        paidAt: '2026-12-01T12:00:00.000Z',
+      },
+      chargeback: {
+        id: '6770a1b2c3d4e5f6a7b8c9d0',
+        status: 'CLOSED',
+        outcome: 'LOST',
+        value: 15000,
+        details: 'Compra não reconhecida pelo portador',
+        openedAt: '2026-12-28T12:00:00.000Z',
+        deadlineAt: '2027-01-10T12:00:00.000Z',
+        concludedAt: '2027-01-05T12:00:00.000Z',
+      },
+      account: {
+        accountId: '6290ccfd42831958a405debc',
+      },
+    },
+  },
 ];
 
 export type { WebhookEvent };
