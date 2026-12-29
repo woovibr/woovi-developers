@@ -177,6 +177,10 @@ Each new Pix Auth charges **R$ 1.00** (`PIX_AUTH_FEE`) only once, even if the `P
 
 Top up the account and repeat the `POST` **with the same `correlationID`**: the charge is retried on the same Pix Auth, without duplicating it.
 
+## Use the Pix Auth in an onboarding
+
+If you later open an account for this person through the onboarding API, the paid Pix Auth counts as the partner's Pix authentication for 30 days, with no new Pix. Send its `id` as `pixAuthId` in `POST /api/v1/kyc/pix-authentication`.
+
 ## Errors
 
 | HTTP | `code` | When |
