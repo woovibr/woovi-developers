@@ -177,6 +177,10 @@ Cada Pix Auth novo cobra **R$ 1,00** (`PIX_AUTH_FEE`) uma única vez, mesmo que 
 
 Recarregue a conta e repita o `POST` **com o mesmo `correlationID`**: a cobrança é refeita sobre o mesmo Pix Auth, sem duplicar.
 
+## Usar o Pix Auth em um onboarding
+
+Se depois você abrir uma conta para essa pessoa pela API de onboarding, o Pix Auth pago vale como autenticação Pix do sócio por 30 dias, sem um novo Pix. Veja [Reaproveitar um Pix Auth já pago](../baas/kyc/api-onboarding-full-api.mdx#reaproveitar-um-pix-auth-já-pago).
+
 ## Erros
 
 | HTTP | `code` | Quando |

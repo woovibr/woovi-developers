@@ -425,6 +425,45 @@ curl https://api.woovi.com/api/v1/kyc/pix-authentication/6722a1d0e4b1f30012c0ffe
 
 Decida por `result`, não por `status`. Cadência sugerida: a cada 5 s, recuando para 10, 20 e 40 s em erros seguidos. Quando `allRepresentativesVerified` for `true`, todos os ADMIN estão verificados.
 
+### Reaproveitar um Pix Auth já pago
+
+Se a pessoa já pagou um [Pix Auth](../../pix-auth/pix-auth-getting-started.mdx) antes de o onboarding existir, envie o `id` dele em `pixAuthId`. O sócio fica verificado na hora, sem novo Pix e sem nova taxa.
+
+```bash
+curl -X POST https://api.woovi.com/api/v1/kyc/pix-authentication \
+  -H "Authorization: <APP_ID>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "correlationID": "merchant-4417",
+    "representativeId": "6721f0b3c1d4e80012a4f9aa",
+    "pixAuthId": "6abd253902a0cbc48013f01e"
+  }'
+```
+
+```json
+{
+  "pixAuthentication": {
+    "id": "6abd253902a0cbc48013f01e",
+    "status": "COMPLETED",
+    "result": "MATCHED"
+  },
+  "representative": {
+    "id": "6721f0b3c1d4e80012a4f9aa",
+    "verified": true
+  }
+}
+```
+
+O Pix Auth precisa estar `MATCHED`, ser da sua empresa e do CPF do sócio, e ter sido criado há no máximo 30 dias. O mesmo Pix Auth pode verificar o mesmo CPF em outros cadastros da sua empresa; nesse caso, confira cada cadastro em `GET /api/v1/kyc/representatives`.
+
+| HTTP | `code` | Quando |
+| --- | --- | --- |
+| `400` | `PIX_AUTH_TAX_ID_MISMATCH` | O Pix Auth é de outro CPF. |
+| `400` | `PIX_AUTH_NOT_MATCHED` | Ainda não foi pago, ou foi pago por outra pessoa. |
+| `400` | `PIX_AUTH_EXPIRED` | Foi criado há mais de 30 dias. |
+| `404` | `PIX_AUTH_NOT_FOUND` | Nenhum Pix Auth com esse `id` na sua empresa. |
+| `409` | `NEW_CEREMONY_REQUIRED` | O sócio foi vinculado de novo e precisa pagar uma nova cerimônia. Chame sem `pixAuthId`. |
+
 :::note Sandbox
 No sandbox a cerimônia não pode ser concluída (exige um Pix real), então essa exigência não se aplica lá.
 :::
