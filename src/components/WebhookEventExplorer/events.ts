@@ -1290,7 +1290,8 @@ const events: WebhookEvent[] = [
     id: 'account-register-rejected',
     event: 'ACCOUNT_REGISTER_REJECTED',
     category: 'Registro de conta',
-    description: 'Registro de subconta rejeitado pelo compliance.',
+    description:
+      'Registro de subconta rejeitado pelo compliance. rejectedReason e rejectionCategory são opcionais: só vêm quando o motivo pode ser compartilhado.',
     docsPath:
       '/docs/webhook/examples/webhook-account-register-rejected-payload',
     payload: {

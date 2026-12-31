@@ -456,7 +456,8 @@ export const baas: PlaygroundConfig = {
               accountRegisterId: r.accountRegisterId,
               correlationID: r.correlationID,
               status: 'REJECTED',
-              rejectedReason: 'Atividade não permitida',
+              rejectionCategory: 'INVALID_DOCUMENTATION',
+              rejectedReason: 'Contrato social ilegível',
             },
           }),
         ],
@@ -479,7 +480,8 @@ export const baas: PlaygroundConfig = {
         'A análise decide: aprova, rejeita ou devolve pedindo documentos.',
       APPROVED:
         'Conta aberta. Agora gere um AppID para ela e cadastre os webhooks da conta com esse AppID.',
-      REJECTED: 'Final. rejectedReason explica o motivo.',
+      REJECTED:
+        'Final. rejectedReason só vem quando o motivo pode ser compartilhado.',
     },
     handlerTitle: 'Seu endpoint de webhook (cadastrado com a Master)',
     handler: handlerTabs(

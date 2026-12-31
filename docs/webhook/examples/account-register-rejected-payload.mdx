@@ -16,7 +16,23 @@ Os webhooks de `ACCOUNT_REGISTER_REJECTED` enviam objetos com os seguintes campo
     - `taxID`: Numero do CPF ou CNPJ
     - `type`: Tipo do taxID (`BR:CPF` ou `BR:CNPJ`)
   - `status`: Status do registro (sempre `REJECTED` para este evento)
-  - `rejectedReason`: Motivo da rejeicao do registro
+  - `rejectionCategory` (opcional): Categoria da rejeição, por exemplo `INVALID_DOCUMENTATION`
+  - `rejectedReason` (opcional): Detalhe da rejeição
+
+:::note `rejectedReason` e `rejectionCategory` podem não vir
+`rejectedReason` só é enviado quando a rejeição é por documentação, por divergência de dados ou por situação do CNPJ na Receita Federal:
+
+| `rejectionCategory` | `rejectedReason` |
+| --- | --- |
+| `INVALID_DOCUMENTATION` | enviado |
+| `DATA_MISMATCH` | enviado |
+| `TAX_AUTHORITY_PENDENCY` | enviado |
+| `INACTIVE_TAX_ID` | enviado |
+| `COMMERCIAL_INTEREST` | não enviado |
+| `OTHER` | não enviado |
+
+Nos demais casos, nenhum dos dois campos é enviado. Use `status` para saber que o registro foi rejeitado e trate os dois campos como opcionais.
+:::
 
 ## Quando é enviado
 
@@ -39,6 +55,7 @@ Este evento é enviado quando um registro de subconta é rejeitado pelo complian
       "type": "BR:CNPJ"
     },
     "status": "REJECTED",
+    "rejectionCategory": "INVALID_DOCUMENTATION",
     "rejectedReason": "Documentação não atende aos requisitos de compliance. Contrato social apresenta inconsistências com os dados cadastrais."
   }
 }
