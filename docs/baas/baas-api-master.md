@@ -77,7 +77,9 @@ Crie a aplicação da conta com `POST /api/v1/application`:
   "accountId": "6286b467a7910113577e00ce",
   "application": {
     "name": "application",
-    "type": "API"
+    "type": "API",
+    "scopes": ["ACCOUNT_GET", "CHARGE_POST", "CHARGE_GET"],
+    "allowedIPs": ["203.0.113.10"]
   }
 }
 ```
@@ -92,12 +94,15 @@ O retorno será:
     "type": "API",
     "clientId": "Client_Id",
     "clientSecret": "Client_Secret6uWhGA=",
-    "appID": "appId"
+    "appID": "appId",
+    "scopes": ["ACCOUNT_GET", "CHARGE_POST", "CHARGE_GET"]
   }
 }
 ```
 
-Com o `appID` em mãos, você consegue acessar qualquer endpoint daquela conta.
+Com o `appID` em mãos, você acessa os endpoints daquela conta liberados pelos `scopes`. O `clientSecret` só aparece nesta resposta.
+
+Para a conta também operar stablecoin, inclua os escopos `STABLECOIN_*`. Veja [AppIDs e contas no PSAV as a Service](../psav-as-a-service/appids-e-contas.md).
 
 ## Lendo outra conta com o AppId MASTER
 
@@ -119,7 +124,7 @@ Endpoints que aceitam `companyBankAccount` hoje:
 | Método | Endpoint | Escopo |
 | --- | --- | --- |
 | `GET` | [`/api/v1/statement`](/api#tag/statement) | `STATEMENT_GET` |
-| `GET` | [`/api/v1/transaction/{id}`](/api#tag/transactions | `TRANSACTION_GET` |
+| `GET` | [`/api/v1/transaction/{id}`](/api#tag/transactions) | `TRANSACTION_GET` |
 
 Sem a query string, o comportamento não muda: o statement continua da conta ligada ao AppId, e a transaction continua no escopo da empresa.
 
