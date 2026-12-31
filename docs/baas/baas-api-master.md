@@ -104,6 +104,8 @@ Com o `appID` em mãos, você acessa os endpoints daquela conta liberados pelos 
 
 Para a conta também operar stablecoin, inclua os escopos `STABLECOIN_*`. Veja [AppIDs e contas no PSAV as a Service](../psav-as-a-service/appids-e-contas.md).
 
+Se a aplicação vai enviar dinheiro, informe também os IPs do seu servidor em `allowedIPs`. Veja [Definindo os IPs permitidos ao criar a aplicação pela API](../apis/api-security-ip-whitelist.md#definindo-os-ips-permitidos-ao-criar-a-aplicação-pela-api).
+
 ## Lendo outra conta com o AppId MASTER
 
 Se a sua empresa tem a feature **`MASTER_APP_READ_ANY_ACCOUNT`**, o mesmo AppId MASTER lê o **statement** e a **transaction** de qualquer conta da **própria empresa**, sem criar um AppId por conta.
