@@ -19,6 +19,8 @@ Para criar qualquer depósito, sua empresa precisa de uma subconta de stablecoin
 { "error": "Nenhuma subconta de stablecoin ativa. É necessário um KYB, entre em contato com o suporte." }
 ```
 
+A subconta é solicitada por API: veja [Da conta em reais à conta stable](../psav-as-a-service/conta-reais-para-conta-stable.md).
+
 ## Limite padrão
 
 O limite padrão é de **R$ 120.000,00 por mês** (120k BRL/mês). A cada depósito, a Woovi valida o valor contra o limite disponível da sua conta; quando um depósito excede o limite, a requisição é rejeitada e o motivo é retornado na resposta de erro.

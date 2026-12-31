@@ -35,15 +35,15 @@ sequenceDiagram
 
 ### Contas, subcontas e limites
 
-Cada empresa (**CONTA PJ**) tem uma **subconta de stablecoin** para comprar a stable, e **cada conta tem seus próprios limites**. Precisa de outra conta? Você pode criar uma nova CONTA PJ usando o nosso [**BaaS**](/docs/category/baas).
+Cada titular (**pessoa física ou empresa**) tem uma **subconta de stablecoin** para comprar a stable, e **cada conta tem seus próprios limites**. Precisa de outra conta? Você pode criar uma nova conta usando o nosso [**BaaS**](/docs/category/baas) e ativar a conta stable dela com o [**PSAV as a Service**](../psav-as-a-service/visao-geral.md).
 
 ```mermaid
 flowchart LR
-  subgraph PJ1["CONTA PJ · limites próprios"]
+  subgraph PJ1["Conta PF ou PJ · limites próprios"]
     SA1["SubAccount<br/>comprar stable"]
   end
   BAAS(["BaaS: criar mais uma conta"])
-  subgraph PJ2["CONTA PJ · limites próprios"]
+  subgraph PJ2["Conta PF ou PJ · limites próprios"]
     SA2["SubAccount<br/>comprar stable"]
   end
   PJ1 ==> BAAS ==> PJ2

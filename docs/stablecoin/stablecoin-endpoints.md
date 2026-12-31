@@ -16,13 +16,14 @@ Todas as rotas ficam sob `/api/v1/stablecoin/` e exigem autenticação com o seu
 | Escopo | Rotas |
 | --- | --- |
 | `STABLECOIN_DEPOSIT_CREATE` | `quote`, `deposit`, `deposit/approve`, `qualification-options` |
-| `STABLECOIN_SUBACCOUNT_CREATE` | `subaccount` (POST — solicitar KYB), `beneficiary-wallets` (POST/PATCH/DELETE, `enforcement`), `deposit-sender-wallets/{id}` (PATCH), `purpose-code-requests/{id}` (PATCH) |
+| `STABLECOIN_SUBACCOUNT_CREATE` | `subaccount` (POST — solicitar KYC/KYB), `terms` (GET/POST), `beneficiary-wallets` (POST/PATCH/DELETE, `enforcement`), `deposit-sender-wallets/{id}` (PATCH), `purpose-code-requests/{id}` (PATCH) |
 | `STABLECOIN_SUBACCOUNT_LIST` | `subaccount` (listar/detalhe), `wallets`, `subaccount/{id}/wallets`, `subaccount/{id}/balances`, `beneficiary-wallets`, `deposit-sender-wallets`, `purpose-code-requests` (GET) |
 | `STABLECOIN_PAYOUT_CREATE` | `payout/quote`, `payout` (criar/aprovar/consultar) |
+| `STABLECOIN_SWAP_CREATE` | `swap/quote`, `swap` |
 
 As rotas de qualificação de carteiras e finalidade exigidas pelo reporte ACAM 212 do Banco Central estão em [ACAM 212: qualificação de carteiras e finalidade](./stablecoin-acam212.md).
 
-> A URL base de produção é `https://api.woovi.com`. Caso o App não tenha o escopo necessário, a resposta é `401` com `Application is missing required scope: ...`.
+> A URL base de produção é `https://api.woovi.com`. Caso o App não tenha o escopo necessário, ou tenha sido criado sem escopos, a resposta é `401` com `Unauthorized`.
 
 > Para receber um valor exato em USDT ou USDC, use `outputAmount` no lugar de `value` na cotação e no depósito. Veja [Receber um valor exato em USDT](./stablecoin-exact-amount.md).
 
@@ -242,7 +243,9 @@ curl --request GET \
 
 POST `/api/v1/stablecoin/payout`
 
-Cria o payout em `PENDING` (mesmo padrão do depósito): cota o **Pix alvo em BRL**, valida saldo INTERNAL, consome o limite **OUT** e resolve o beneficiário. O ticket do provedor **só é aberto no approve**.
+Cria o payout em `PENDING` (mesmo padrão do depósito): cota o **Pix alvo em BRL**, valida o saldo INTERNAL e resolve o beneficiário. **Nenhum dinheiro se move aqui**: o limite **OUT** é consumido e o ticket do provedor é aberto **no approve**.
+
+Confira o `pixKeyOwner` da resposta antes de aprovar. A cotação (`payout/quote`) informa só o preço e **não** valida o beneficiário.
 
 Exige o escopo `STABLECOIN_PAYOUT_CREATE`.
 
@@ -250,7 +253,9 @@ Exige o escopo `STABLECOIN_PAYOUT_CREATE`.
 | --- | --- | --- | --- |
 | `value` | number | sim | valor Pix alvo em **centavos de BRL** (ex.: `10000` = R$ 100,00) |
 | `currency` | string | sim | `USDT` \| `USDC` \| `BRLA` — ativo INTERNAL a debitar |
-| `pixKey` | string | sim | chave Pix de destino |
+| `pixKey` | string | sim, sem `brCode` | chave Pix de destino |
+| `brCode` | string | sim, sem `pixKey` | Pix copia e cola. A resposta não traz `pixKeyOwner` |
+| `subAccountId` | string | não | subconta a debitar; por padrão, a da conta do App. Só aceita subcontas do mesmo CPF/CNPJ |
 | `correlationId` | string | não | idempotência |
 | `pixMessage` | string | não | mensagem Pix |
 
@@ -262,7 +267,7 @@ curl --request POST \
   --data '{
     "value": 10000,
     "currency": "USDT",
-    "pixKey": "thiago@entria.com.br",
+    "pixKey": "beneficiario@example.com",
     "correlationId": "payout-001"
   }'
 ```
@@ -272,11 +277,11 @@ curl --request POST \
   "status": "PENDING",
   "payoutId": "6a721b1e3c785acfaebfa01c",
   "correlationId": "payout-001",
-  "pixKey": "thiago@entria.com.br",
+  "pixKey": "beneficiario@example.com",
   "pixKeyOwner": {
-    "name": "Marshall Bilderback",
-    "taxId": "***.751.185-**",
-    "bankName": "SICOOB"
+    "name": "NOME_DO_BENEFICIARIO",
+    "taxId": "***.XXX.XXX-**",
+    "bankName": "BANCO_DO_BENEFICIARIO"
   },
   "quote": {
     "inputAmount": 19.68,
@@ -293,7 +298,7 @@ curl --request POST \
 
 POST `/api/v1/stablecoin/payout/approve`
 
-Aprova um payout `PENDING` pelo `correlationId`, abre o ticket no provedor (debita INTERNAL e envia o Pix) e passa para `PROCESSING`.
+Aprova um payout `PENDING` pelo `correlationId`, refaz a cotação, consome o limite **OUT**, abre o ticket no provedor (debita INTERNAL e envia o Pix) e passa para `PROCESSING`. Acima do limite, responde `400` e o payout continua `PENDING`.
 
 ```bash
 curl --request POST \
@@ -318,22 +323,20 @@ curl --request POST \
 
 Enquanto não estiver terminal e já existir ticket, o status no provedor é relido (incluindo `PAID` → `COMPLETED`).
 
-### Solicitar uma subconta (KYB)
+### Solicitar uma subconta (KYC/KYB)
 
 POST `/api/v1/stablecoin/subaccount`
 
-Solicita a criação de uma subconta de stablecoin para a empresa autenticada, reaproveitando os dados de KYC já presentes no `accountRegister` informado. A subconta no provedor é criada imediatamente e um registro `StableSubAccount` é persistido com status `IN_REVIEW` enquanto o KYB é processado.
+Solicita a conta stable de uma pessoa física ou empresa, reaproveitando o KYC já feito na abertura da conta em reais. Exige o escopo `STABLECOIN_SUBACCOUNT_CREATE`. O passo a passo está em [Da conta em reais à conta stable](../psav-as-a-service/conta-reais-para-conta-stable.md).
 
-O processamento do KYB é **assíncrono**: quando ele é resolvido, a empresa recebe um webhook `STABLECOIN_SUBACCOUNT_CONFIRMED` ou `STABLECOIN_SUBACCOUNT_REJECTED` (veja [Webhooks](./stablecoin-webhooks.md)). Somente após o `STABLECOIN_SUBACCOUNT_CONFIRMED` a subconta pode ser usada em `POST /api/v1/stablecoin/deposit`.
+A análise é **assíncrona**: o resultado chega em `STABLECOIN_SUBACCOUNT_CONFIRMED` ou `STABLECOIN_SUBACCOUNT_REJECTED` (veja [Webhooks](./stablecoin-webhooks.md)). A subconta só opera depois do `CONFIRMED`.
 
-A rota é **idempotente** por `accountRegisterId`: uma chamada repetida retorna a subconta já existente (HTTP `200`), enquanto a primeira chamada (que cria) retorna HTTP `201`. Exige o escopo `STABLECOIN_SUBACCOUNT_CREATE`.
+Body (todos os campos são opcionais):
 
-Body:
-
-| campo | tipo | obrigatório | descrição |
-| --- | --- | --- | --- |
-| `accountRegisterId` | string | sim | id do `accountRegister` cujos dados de KYC serão usados no KYB |
-| `companyBankAccountId` | string | não | conta bancária da empresa a vincular; usa a conta padrão da empresa quando omitida |
+| campo | tipo | descrição |
+| --- | --- | --- |
+| `companyBankAccountId` | string | conta bancária do titular; é o `accountId` das rotas de BaaS. Por padrão, a conta do App |
+| `accountRegisterId` | string | cadastro cujos dados serão usados. Por padrão, o cadastro da conta |
 
 ```bash
 curl --request POST \
@@ -341,36 +344,55 @@ curl --request POST \
   --header 'Authorization: <SEU_APP_ID>' \
   --header 'content-type: application/json' \
   --data '{
-    "accountRegisterId": "6650abc1234def567890aaaa"
+    "companyBankAccountId": "6650def1234abc567890bbbb"
   }'
 ```
 
-Resposta (`201` na criação, `200` quando a subconta já existia):
+Resposta (`201` na criação, `200` quando a subconta já existia; a rota é idempotente por cadastro):
 
 ```json
 {
-  "subAccountId": "sub_01HZ...",
+  "subAccountId": null,
   "status": "IN_REVIEW",
+  "accountRegisterId": "6650abc1234def567890aaaa",
+  "account": "6650def1234abc567890bbbb",
   "correlationId": "0f2c8d6a-1b3e-4f5a-9c7d-8e2a1b4c6d8f"
 }
 ```
 
+O `subAccountId` vem `null` na criação, porque a subconta é aberta no provedor depois da resposta. Guarde o `accountRegisterId` para ligar o webhook ao titular e salve o `subAccountId` quando ele chegar no webhook ou na consulta.
+
+| `status` | Significado |
+| --- | --- |
+| `IN_REVIEW`, `SUBMITTED` | em análise |
+| `AWAITING_DOCUMENTS` | faltam documentos ou o aceite dos termos; envie `rfi.url` ao titular |
+| `CONFIRMED` | pronta para operar |
+| `REJECTED` | recusada; veja `reasonCode` e `reason` |
+| `FAILED` | lacuna no cadastro que só a Woovi corrige |
+
 Erros comuns:
 
 ```json
-{ "error": "accountRegisterId is required" }
 { "error": "INVALID_ACCOUNT_REGISTER_ID", "correlationId": "..." }
 { "error": "ACCOUNT_REGISTER_NOT_FOUND", "correlationId": "..." }
+{ "error": "COMPANY_BANK_ACCOUNT_NOT_FOUND", "correlationId": "..." }
 { "error": "ACCOUNT_REGISTER_MISSING_OFFICIAL_NAME", "correlationId": "..." }
 ```
 
-> Erros que o chamador pode corrigir (id inválido, `accountRegister` inexistente ou sem dados obrigatórios) retornam `400`. Falhas no provedor ou na persistência retornam `502` (ex.: `AVENIA_SUBACCOUNT_CREATE_FAILED`), indicando que a chamada pode ser repetida.
+> Erros que o chamador pode corrigir retornam `400`. Falhas temporárias retornam `502` (ex.: `STABLE_TERMS_UNAVAILABLE`), indicando que a chamada pode ser repetida.
+
+### Termos da conta stable
+
+- GET `/api/v1/stablecoin/terms` — documentos vigentes, com `bundleKey` e `bundleVersion`
+- POST `/api/v1/stablecoin/terms` — registra o aceite que o titular fez na sua interface
+
+Exigem o escopo `STABLECOIN_SUBACCOUNT_CREATE`. Campos, exemplos e erros em [Termos da conta stable](../psav-as-a-service/termos.md).
 
 ### Listar subcontas
 
 GET `/api/v1/stablecoin/subaccount`
 
-Lista as subcontas de stablecoin (registros de KYB) da empresa autenticada.
+Lista as subcontas de stablecoin que o App alcança: a da própria conta bancária e as das outras contas abertas com o mesmo CPF/CNPJ. Um App `MASTER` não lista as subcontas dos seus clientes: use o App de cada conta. Veja [AppIDs e contas](../psav-as-a-service/appids-e-contas.md).
 
 ```json
 {
@@ -380,6 +402,7 @@ Lista as subcontas de stablecoin (registros de KYB) da empresa autenticada.
       "id": "6650abc1234def567890aaaa",
       "subAccountId": "sub_01HZ...",
       "account": "6650def1234abc567890bbbb",
+      "status": "CONFIRMED",
       "createdAt": "2026-06-05T12:00:00.000Z"
     }
   ]
@@ -397,6 +420,7 @@ GET `/api/v1/stablecoin/subaccount/{subAccountId}`
     "id": "6650abc1234def567890aaaa",
     "subAccountId": "sub_01HZ...",
     "account": "6650def1234abc567890bbbb",
+    "status": "CONFIRMED",
     "createdAt": "2026-06-05T12:00:00.000Z"
   }
 }

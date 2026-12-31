@@ -1,0 +1,11 @@
+{
+  "label": "PSAV as a Service",
+  "collapsible": true,
+  "collapsed": true,
+  "className": "red",
+  "link": {
+    "type": "generated-index",
+    "title": "PSAV as a Service - visão geral",
+    "description": "Ofereça contas em reais e contas stable (USDT e USDC) para os seus clientes: AppIDs, KYC, termos, conta internacional, depósito, payout e guia de integração para IA."
+  }
+}

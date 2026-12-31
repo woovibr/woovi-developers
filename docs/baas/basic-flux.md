@@ -33,7 +33,7 @@ Assim estamos prontos para iniciar a sequência de integração.
 ```bash
 curl --request POST \
   --url https://api.woovi.com/api/v1/kyc/onboarding \
-  --header 'Authorization: Bearer REPLACE_BEARER_TOKEN' \
+  --header 'Authorization: <apiMasterKey>' \
   --header 'content-type: application/json' \
   --data '{"taxID":"string","correlationID":"string","redirectUrl":"https://partner.example.com/kyc-done","representatives":[{"taxID":"string","name":"string"}]}'
 ```
@@ -87,7 +87,7 @@ curl --location --request POST 'https://api.woovi.com/api/openpix/v1/webhook' \
   }'
 ```
 
-No corpo da resposta terá:
+Quando a conta for aprovada, a sua URL receberá:
 
 ```json
 {

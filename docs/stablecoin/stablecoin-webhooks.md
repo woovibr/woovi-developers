@@ -94,7 +94,7 @@ O objeto enviado contém `stablePayout` e `company`. O campo `correlationID` cor
     "inputCurrency": "USDT",
     "outputAmount": 5.08,
     "outputCurrency": "BRL",
-    "pixKey": "thiago@entria.com.br",
+    "pixKey": "beneficiario@example.com",
     "endToEndId": "E123...",
     "correlationID": "payout-001",
     "completedAt": "2026-08-04T17:10:00.000Z"
@@ -116,7 +116,7 @@ O objeto enviado contém `stablePayout` e `company`. O campo `correlationID` cor
     "inputAmount": 100,
     "inputCurrency": "USDT",
     "outputCurrency": "BRL",
-    "pixKey": "thiago@entria.com.br",
+    "pixKey": "beneficiario@example.com",
     "correlationID": "payout-001",
     "failedAt": "2026-08-04T17:10:00.000Z"
   },
@@ -163,7 +163,7 @@ O valor voltou e está disponível de novo no seu saldo de stablecoin — é seg
     "inputCurrency": "BRLA",
     "outputAmount": 33.73,
     "outputCurrency": "BRL",
-    "pixKey": "thiago@entria.com.br",
+    "pixKey": "beneficiario@example.com",
     "endToEndId": "E123...",
     "correlationID": "payout-001"
   },
@@ -198,7 +198,7 @@ O valor voltou, mas **não** está disponível para você: ou a própria devolu�
     "inputCurrency": "BRLA",
     "outputAmount": 33.73,
     "outputCurrency": "BRL",
-    "pixKey": "thiago@entria.com.br",
+    "pixKey": "beneficiario@example.com",
     "endToEndId": "E123...",
     "correlationID": "payout-001"
   },
@@ -227,7 +227,7 @@ Quando você solicita uma subconta de stablecoin (KYB) via `POST /api/v1/stablec
 | `STABLECOIN_SUBACCOUNT_CONFIRMED` | O KYB foi aprovado e a subconta está apta a receber depósitos |
 | `STABLECOIN_SUBACCOUNT_REJECTED` | O KYB foi recusado; a subconta não pode operar |
 
-O objeto enviado contém `stableSubAccount` (os dados da subconta) e `company` (sua empresa). Use o campo `stableSubAccount.id` para conciliar com o `subAccountId` retornado na criação.
+O objeto enviado contém `stableSubAccount` (os dados da subconta) e `company` (sua empresa). Use o campo `stableSubAccount.accountRegisterId` para conciliar com o `accountRegisterId` retornado na criação, e salve o `stableSubAccount.subAccountId`, que na criação ainda vem `null`. O evento é entregue por empresa: cadastre-o uma vez, não um por cliente.
 
 ### STABLECOIN_SUBACCOUNT_CONFIRMED
 

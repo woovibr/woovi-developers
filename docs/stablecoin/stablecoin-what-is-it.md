@@ -46,7 +46,7 @@ Para criar depósitos, sua empresa precisa ter uma **subconta de stablecoin** co
 { "error": "Nenhuma subconta de stablecoin ativa. É necessário um KYB, entre em contato com o suporte." }
 ```
 
-Para iniciar o processo de KYB, entre em contato com o suporte.
+Para solicitar a subconta por API, use [`POST /api/v1/stablecoin/subaccount`](./stablecoin-endpoints.md#solicitar-uma-subconta-kyckyb), que reaproveita o KYC da conta em reais. Para oferecer contas stable aos seus clientes, veja [PSAV as a Service](../psav-as-a-service/visao-geral.md).
 
 ## Próximos passos
 

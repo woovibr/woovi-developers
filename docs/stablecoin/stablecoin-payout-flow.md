@@ -27,13 +27,14 @@ sequenceDiagram
     C-->>W: Credita float INTERNAL
     E->>W: GET /subaccount/{id}/balances (opcional)
     W-->>E: saldo INTERNAL
-    E->>W: GET /payout/quote (opcional, value em centavos BRL)
+    E->>W: GET /payout/quote (opcional, só preço)
     W-->>E: Cotação (USDT a debitar, taxas)
     E->>W: POST /payout (value = Pix alvo em centavos BRL)
-    Note over W: Quote BRL fixo · valida saldo · OUT limit · beneficiário
-    W-->>E: payoutId + status PENDING
+    Note over W: Quote BRL fixo · valida saldo · valida beneficiário
+    W-->>E: PENDING + pixKeyOwner
+    Note over E: Confere o titular da chave
     E->>W: POST /payout/approve
-    Note over W: Abre ticket · debita INTERNAL · envia Pix
+    Note over W: Nova cotação · OUT limit · debita INTERNAL · envia Pix
     W-->>E: status PROCESSING
     alt Sucesso
         W->>P: Pix pago
@@ -49,7 +50,7 @@ sequenceDiagram
 
 ### Contas, float INTERNAL e limites
 
-Cada empresa (**CONTA PJ**) com KYB `CONFIRMED` tem uma **subconta** de stablecoin. O payout gasta apenas o saldo do float **INTERNAL** (endereços retornados por `GET /wallets`) — não o saldo da carteira smart wallet on-chain usada no depósito.
+Cada titular (**pessoa física ou empresa**) com análise `CONFIRMED` tem uma **subconta** de stablecoin. O payout gasta apenas o saldo do float **INTERNAL** (endereços retornados por `GET /wallets`). Esse saldo também é alimentado por um [depósito](./stablecoin-flow.md) criado **sem** `destinationWalletAddress`; o que foi enviado para uma carteira externa não entra nele.
 
 O valor do payout consome o limite Woovi **OUT** da conta. Precisa de outra conta? Use o [**BaaS**](/docs/category/baas).
 
@@ -141,13 +142,13 @@ POST `/api/v1/stablecoin/payout`
 {
   "value": 10000,
   "currency": "USDT",
-  "pixKey": "thiago@entria.com.br",
+  "pixKey": "beneficiario@example.com",
   "correlationId": "payout-001",
   "pixMessage": "pagamento stablecoin"
 }
 ```
 
-Na criação a Woovi: cota com BRL fixo → valida saldo INTERNAL → consome o limite **OUT** (em BRL) → resolve o beneficiário Pix → persiste como `PENDING`. O ticket **ainda não** é aberto.
+Na criação a Woovi: cota com BRL fixo → valida saldo INTERNAL → resolve o beneficiário Pix → persiste como `PENDING`. O ticket **ainda não** é aberto e o limite **OUT** ainda não é consumido.
 
 O `correlationId` é opcional e serve de **idempotência**: reutilizar o mesmo valor devolve o payout já criado.
 
@@ -159,7 +160,7 @@ curl --request POST \
   --data '{
     "value": 10000,
     "currency": "USDT",
-    "pixKey": "thiago@entria.com.br",
+    "pixKey": "beneficiario@example.com",
     "correlationId": "payout-001"
   }'
 ```
@@ -169,11 +170,11 @@ curl --request POST \
   "status": "PENDING",
   "payoutId": "6a721b1e3c785acfaebfa01c",
   "correlationId": "payout-001",
-  "pixKey": "thiago@entria.com.br",
+  "pixKey": "beneficiario@example.com",
   "pixKeyOwner": {
-    "name": "Marshall Bilderback",
-    "taxId": "***.751.185-**",
-    "bankName": "SICOOB"
+    "name": "NOME_DO_BENEFICIARIO",
+    "taxId": "***.XXX.XXX-**",
+    "bankName": "BANCO_DO_BENEFICIARIO"
   },
   "quote": {
     "inputAmount": 19.68,
@@ -186,7 +187,13 @@ curl --request POST \
 }
 ```
 
-### 5. Aprovar o payout (enviar o Pix)
+### 5. Conferir o beneficiário
+
+Compare o `pixKeyOwner` (nome, documento mascarado e banco) com quem deve receber, ou mostre-o para quem autoriza o pagamento. **A cotação não faz essa validação.** Se o titular estiver errado, não aprove: um payout `PENDING` não debita saldo nem consome limite. Não há rota de cancelamento, e para corrigir a chave é preciso usar um `correlationId` novo.
+
+Com `brCode` no lugar de `pixKey`, o `pixKeyOwner` não é devolvido.
+
+### 6. Aprovar o payout (enviar o Pix)
 
 POST `/api/v1/stablecoin/payout/approve`
 
@@ -194,7 +201,7 @@ POST `/api/v1/stablecoin/payout/approve`
 { "correlationId": "payout-001" }
 ```
 
-A aprovação abre o ticket no provedor (debita o float INTERNAL e envia o Pix). O status passa para `PROCESSING`.
+A aprovação refaz a cotação, consome o limite **OUT**, abre o ticket no provedor, debita o float INTERNAL e envia o Pix. O valor debitado em stablecoin pode variar em relação à cotação inicial. Acima do limite, a resposta é `400` e o payout continua `PENDING`. O status passa para `PROCESSING`.
 
 ```bash
 curl --request POST \
@@ -204,7 +211,7 @@ curl --request POST \
   --data '{ "correlationId": "payout-001" }'
 ```
 
-### 6. Acompanhar a conclusão
+### 7. Acompanhar a conclusão
 
 Quando o Pix é pago, você recebe `STABLECOIN_PAYOUT_COMPLETED` (pode incluir `endToEndId`). Em falha, `STABLECOIN_PAYOUT_FAILED`. Detalhes em [Webhooks](./stablecoin-webhooks.md).
 
@@ -250,7 +257,7 @@ Quando um payout liquidado volta, o `stablePayout.status` **continua `COMPLETED`
     "inputCurrency": "BRLA",
     "outputAmount": 33.73,
     "outputCurrency": "BRL",
-    "pixKey": "thiago@entria.com.br",
+    "pixKey": "beneficiario@example.com",
     "endToEndId": "E123...",
     "correlationID": "payout-001"
   },
